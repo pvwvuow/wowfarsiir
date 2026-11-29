@@ -1,13 +1,14 @@
-/* دوبله فارسی: صفحه‌ای با ظاهر رابط خود بازی (پنجرهٔ گفت‌وگو، قاب چت، پرتره‌ها) */
+/* دوبله فارسی: ظاهر رابط خود بازی با حس فانتزی (پنجرهٔ گفت‌وگو، قاب چت، پرتره‌ها) */
 .dub{max-width:1000px;margin:0 auto;padding:18px 16px 60px;color:#efe3c2}
 .dub-hero{text-align:center;padding:10px 0 6px}
-.dub-logo{display:block;margin:0 auto;width:min(880px,94vw);height:auto}
+.dub-logo{display:block;margin:0 auto;width:min(880px,94vw);height:auto;filter:drop-shadow(0 10px 26px rgba(0,0,0,.65))}
+.dub-soon{display:inline-flex;align-items:center;gap:12px;margin:2px 0 8px;padding:5px 22px;border:1px solid #c9a227;border-radius:3px;color:#ffe7a0;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 0 #000;background:linear-gradient(#4a3416,#21170a);box-shadow:inset 0 0 0 1px #000,0 0 14px rgba(255,190,60,.25)}
+.dub-soon i{width:8px;height:8px;background:#ffd100;transform:rotate(45deg);box-shadow:0 0 6px #ffd100}
 .dub-title{margin:6px 0 8px;font-size:clamp(1.6rem,4.4vw,2.6rem);color:#ffe7a0;text-shadow:0 2px 0 #000,0 0 18px rgba(255,190,60,.25)}
 .dub-title span{color:#ffd100}
-.dub-sub{max-width:640px;margin:0 auto 14px;color:#d9ccaa;line-height:1.9}
+.dub-sub{max-width:700px;margin:0 auto 14px;color:#d9ccaa;line-height:2}
 .dub-cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0 0}
-.dub-sec{margin:34px 0}
-.dub-h{margin:0 0 6px;text-align:center;color:#ffd100;font-size:1.5rem;text-shadow:0 2px 0 #000}
+.dub-sec{margin:40px 0}
 .dub-hint{margin:0 0 14px;text-align:center;color:#d9ccaa}
 .dub-note{margin:10px 0 0;text-align:center;font-size:.8rem;color:#9d9378}
 
@@ -17,34 +18,41 @@
 .wowbtn:active{transform:translateY(1px)}
 .wowbtn-ghost{background:linear-gradient(#3a3224,#17120b)}
 
-/* صفحهٔ بازی */
-.wow-screen{position:relative;padding:14px;border:2px solid #000;border-radius:6px;background:radial-gradient(120% 90% at 50% 30%,#2a2417 0%,#14100a 60%,#0a0805 100%);box-shadow:inset 0 0 0 1px rgba(255,209,0,.25),0 14px 40px rgba(0,0,0,.6)}
+/* صفحهٔ بازی: شب جادوی با ستاره‌های ریز */
+.wow-screen{position:relative;isolation:isolate;padding:14px;border:2px solid #000;border-radius:6px;background:radial-gradient(90% 70% at 50% 25%,rgba(70,50,120,.35) 0%,transparent 70%),radial-gradient(120% 90% at 50% 100%,rgba(120,80,20,.28) 0%,transparent 60%),linear-gradient(#1b1630,#0f0c14 55%,#0a0805);box-shadow:inset 0 0 0 1px rgba(255,209,0,.3),inset 0 0 60px rgba(0,0,0,.7),0 14px 40px rgba(0,0,0,.6)}
+.wow-screen::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:4px;background:radial-gradient(1.6px 1.6px at 8% 18%,#ffe7a0,transparent),radial-gradient(1.2px 1.2px at 21% 62%,#fff,transparent),radial-gradient(1.6px 1.6px at 34% 12%,#cfd8ff,transparent),radial-gradient(1.2px 1.2px at 47% 40%,#ffe7a0,transparent),radial-gradient(1.6px 1.6px at 61% 20%,#fff,transparent),radial-gradient(1.2px 1.2px at 73% 55%,#ffe7a0,transparent),radial-gradient(1.6px 1.6px at 86% 14%,#cfd8ff,transparent),radial-gradient(1.2px 1.2px at 93% 48%,#fff,transparent),radial-gradient(1.2px 1.2px at 14% 84%,#ffe7a0,transparent),radial-gradient(1.2px 1.2px at 56% 88%,#cfd8ff,transparent);animation:wow-twinkle 5s ease-in-out infinite alternate}
+@keyframes wow-twinkle{from{opacity:.45}to{opacity:1}}
 .wow-units{display:flex;gap:12px;margin-bottom:10px}
 .wow-unit{display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit;opacity:.65}
 .wow-unit.is-on,.wow-unit:hover{opacity:1}
 .wow-pt{position:relative;display:block;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#0c0905;border:3px solid #7a6a3a;box-shadow:0 0 0 1px #000,inset 0 0 8px #000}
-.wow-unit.is-on .wow-pt{border-color:#ffd100;box-shadow:0 0 0 1px #000,0 0 10px rgba(255,209,0,.55)}
+.wow-unit.is-on .wow-pt{border-color:#ffd100;box-shadow:0 0 0 1px #000,0 0 12px rgba(255,209,0,.6)}
 .wow-pt img{display:block;width:100%;height:100%;object-fit:cover}
 .wow-unit-name{display:block;min-width:92px;padding:5px 12px;border:1px solid #000;border-radius:3px;background:linear-gradient(#2c2a24,#12110e);color:#ffd100;font-weight:700;text-align:right;box-shadow:inset 0 0 0 1px #5b5233}
 .wow-unit-name small{display:block;font-weight:400;font-size:.72rem;color:#b5ab8a}
-.wow-world{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:12px;align-items:end;min-height:420px}
-.wow-npc{position:relative;justify-self:center;align-self:end;padding:0;border:0;background:none;cursor:pointer}
+.wow-world{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:12px;align-items:end;min-height:440px;padding-top:18px}
+.wow-npc{position:relative;isolation:isolate;justify-self:center;align-self:end;padding:0 0 10px;border:0;background:none;cursor:pointer}
+.wow-npc::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:38px;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,205,100,.6) 0%,rgba(255,205,100,.16) 55%,transparent 72%);box-shadow:0 0 0 1px rgba(255,209,0,.18) inset}
 .wow-npc img{display:block;width:auto;max-width:100%;height:min(440px,60vw);object-fit:contain;filter:drop-shadow(0 14px 12px rgba(0,0,0,.75))}
 .wow-npc:focus-visible{outline:2px solid #ffd100;outline-offset:4px}
-.wow-npc.is-talk img{filter:drop-shadow(0 14px 12px rgba(0,0,0,.75)) brightness(1.08)}
+.wow-npc.is-talk img{filter:drop-shadow(0 14px 12px rgba(0,0,0,.75)) drop-shadow(0 0 14px rgba(255,209,0,.55))}
 .wow-tip{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:none;padding:6px 12px;border:1px solid #6b5a2a;border-radius:3px;background:rgba(8,8,10,.94);box-shadow:inset 0 0 0 1px #000;white-space:nowrap;text-align:center}
 .wow-tip b{display:block;color:#ffd100}
 .wow-tip i{font-style:normal;font-size:.8rem;color:#c8c0a4}
 .wow-npc:hover .wow-tip,.wow-npc:focus-visible .wow-tip{display:block}
 
-/* پنجرهٔ گفت‌وگوی پوستی */
-.wow-gossip{padding:14px 16px 14px;color:#2a1a08;border:6px solid #5a3d18;border-radius:6px;background:linear-gradient(#e2cb98,#cfb27a);box-shadow:inset 0 0 0 2px #c9a227,inset 0 0 44px rgba(90,55,15,.5),0 8px 24px rgba(0,0,0,.65)}
-.wow-gossip h3{margin:0 0 6px;text-align:center;color:#3a1c06;font-size:1.25rem;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+/* پنجرهٔ گفت‌وگوی پوستی با پلاکارد طلایی */
+.wow-gossip,.wow-quest{position:relative;color:#2a1a08;border:6px solid #5a3d18;border-radius:6px;background:radial-gradient(rgba(120,80,30,.14) 1px,transparent 1.3px) 0 0/7px 7px,linear-gradient(#e6d09c,#cdb078);box-shadow:inset 0 0 0 2px #c9a227,inset 0 0 44px rgba(90,55,15,.5),0 8px 24px rgba(0,0,0,.65)}
+.wow-gossip{padding:30px 16px 14px;margin-top:14px}
+.wow-gossip::before,.wow-gossip::after,.wow-quest::before,.wow-quest::after{content:"✦";position:absolute;top:-14px;color:#e2b93b;font-size:20px;line-height:1;text-shadow:0 1px 0 #3a2610,0 0 8px rgba(255,209,0,.7)}
+.wow-gossip::before,.wow-quest::before{right:-11px}
+.wow-gossip::after,.wow-quest::after{left:-11px}
+.wow-gossip h3{position:absolute;top:-19px;left:50%;transform:translateX(-50%);margin:0;padding:3px 30px;white-space:nowrap;color:#ffe7a0;font-size:1.1rem;text-shadow:0 1px 0 #000;border:2px solid #c9a227;border-radius:4px;background:linear-gradient(#6b4a1f,#3a2610);box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px #000}
 .wow-gossip-text{margin:0 0 10px;color:#2f1d0a;line-height:1.8}
 .wow-opts{display:flex;flex-direction:column;gap:2px}
 .wow-opt{display:flex;align-items:center;gap:9px;padding:5px 6px;border:0;border-radius:3px;background:none;cursor:pointer;font:inherit;color:#1c1005;text-align:right}
 .wow-opt::before{content:"";flex:0 0 auto;width:18px;height:16px;border-radius:50% 50% 50% 4px;background:radial-gradient(circle at 35% 30%,#fff7d6,#d9b24a 55%,#8a6417);border:1px solid #4b3410}
-.wow-opt:hover,.wow-opt:focus-visible{background:rgba(255,255,255,.28);color:#5a0c06;outline:0}
+.wow-opt:hover,.wow-opt:focus-visible{background:rgba(255,255,255,.3);color:#5a0c06;outline:0}
 .wow-modes{display:flex;flex-direction:column;gap:3px;margin:12px 0 10px;padding-top:8px;border-top:1px solid rgba(90,55,15,.45);font-size:.88rem}
 .wow-modes label{display:flex;align-items:center;gap:8px;cursor:pointer;color:#2a1a08}
 .wow-modes input{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:16px;height:16px;margin:0;border:2px solid #4b3410;border-radius:3px;background:#f0e1b8;cursor:pointer}
@@ -52,7 +60,7 @@
 .wow-bye{display:block;margin:0 auto}
 
 /* قاب چت */
-.wow-chat{height:150px;margin-top:12px;padding:8px 10px;overflow-y:auto;border:1px solid #4a3f24;border-radius:3px;background:rgba(0,0,0,.62);box-shadow:inset 0 0 0 1px #000;font-size:.92rem;line-height:1.7}
+.wow-chat{height:150px;margin-top:14px;padding:8px 10px;overflow-y:auto;border:1px solid #6b5a2a;border-radius:3px;background:rgba(0,0,0,.66);box-shadow:inset 0 0 0 1px #000,0 -1px 0 rgba(255,209,0,.18);font-size:.92rem;line-height:1.7}
 .wow-chat p{margin:0}
 .wow-chat .c-t{color:#8d856b;font-size:.78rem;margin-left:6px}
 .wow-chat .c-say{color:#ffff9d}
@@ -60,20 +68,45 @@
 .wow-chat .c-lang{color:#a8a08a;font-size:.82rem}
 
 /* کارت‌های تولتیپ */
-.dub-tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
-.wow-card{padding:12px 14px;border:1px solid #6b5a2a;border-radius:4px;background:rgba(8,8,10,.88);box-shadow:inset 0 0 0 1px #000}
+.dub-tips{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+.dub-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.wow-card{position:relative;padding:14px 16px;border:1px solid #6b5a2a;border-radius:4px;background:linear-gradient(rgba(14,12,18,.92),rgba(8,8,10,.92));box-shadow:inset 0 0 0 1px #000,0 6px 16px rgba(0,0,0,.4)}
+.wow-card::before{content:"";position:absolute;top:0;right:12px;left:12px;height:1px;background:linear-gradient(90deg,transparent,#c9a227,transparent)}
 .wow-card b{display:block;margin-bottom:4px;color:#ffd100}
-.wow-card p{margin:0;font-size:.9rem;line-height:1.8;color:#cfc4a4}
+.wow-card p{margin:0;font-size:.9rem;line-height:1.85;color:#cfc4a4}
+.wow-num{position:absolute;top:-12px;right:14px;display:grid;place-items:center;width:26px;height:26px;border:2px solid #c9a227;border-radius:50%;background:#3a2610;color:#ffe7a0;font-style:normal;font-weight:700;font-size:.85rem;box-shadow:0 0 0 1px #000,0 0 8px rgba(255,209,0,.4)}
+.dub-stats .wow-card{text-align:center}
+.dub-stats .wow-card b{font-size:1.7rem;color:#ffe7a0;text-shadow:0 0 12px rgba(255,190,60,.4)}
+
+/* مراحل کار مثل لاگ کوئست */
+.dub-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dub-steps li{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;padding:10px 14px;border:1px solid #4a3f24;border-radius:4px;background:rgba(8,8,10,.8)}
+.dub-steps i{grid-row:1 / span 2;align-self:center;width:14px;height:14px;border:2px solid #7a6a3a;border-radius:50%;background:#14100a}
+.dub-steps b{color:#ffd100}
+.dub-steps span{color:#cfc4a4;font-size:.9rem;line-height:1.8}
+.dub-steps .is-done i{background:#6aa84f;border-color:#b6d7a8}
+.dub-steps .is-now{border-color:#c9a227}
+.dub-steps .is-now i{background:#ffd100;border-color:#fff2b3;box-shadow:0 0 8px #ffd100}
+
+/* سؤالات پرتکرار */
+.dub-faq{display:grid;gap:8px;margin-top:14px}
+.dub-faq details{border:1px solid #6b5a2a;border-radius:4px;background:rgba(8,8,10,.88);box-shadow:inset 0 0 0 1px #000}
+.dub-faq summary{padding:10px 14px;cursor:pointer;color:#ffd100;font-weight:700;list-style:none}
+.dub-faq summary::-webkit-details-marker{display:none}
+.dub-faq summary::before{content:"✦";margin-left:8px;color:#c9a227}
+.dub-faq details[open] summary{border-bottom:1px solid #4a3f24}
+.dub-faq p{margin:0;padding:10px 14px 12px;color:#cfc4a4;line-height:1.9}
 
 /* پنجرهٔ کوئست */
 .dub-support{margin-bottom:0}
-.wow-quest{max-width:720px;margin:0 auto;padding:18px 22px;color:#2a1a08;border:6px solid #5a3d18;border-radius:6px;background:linear-gradient(#e2cb98,#cfb27a);box-shadow:inset 0 0 0 2px #c9a227,inset 0 0 50px rgba(90,55,15,.5),0 10px 30px rgba(0,0,0,.65)}
+.wow-quest{max-width:720px;margin:0 auto;padding:22px 24px}
 .wow-quest h2{margin:0 0 8px;color:#4a0f08;font-size:1.4rem;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .wow-quest p{margin:0 0 8px;line-height:1.9}
 
 @media (max-width:760px){
   .wow-world{grid-template-columns:1fr;min-height:0}
   .wow-npc img{height:300px}
-  .dub-tips{grid-template-columns:1fr}
+  .dub-tips,.dub-stats{grid-template-columns:1fr}
+  .wow-gossip h3{font-size:1rem}
 }
-@media (prefers-reduced-motion:reduce){.wowbtn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.wow-screen::before{animation:none}.wowbtn:active{transform:none}}

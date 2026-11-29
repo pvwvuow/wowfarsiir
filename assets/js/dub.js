@@ -6,10 +6,14 @@
     dwarf: { name: 'کوتوله', art: 'npc-dwarf.webp', lines: [['سلام (۱)', 547893], ['سلام (۲)', 547899], ['عصبانی', 547906], ['خداحافظی', 547896]] },
     goblin: { name: 'گابلین', art: 'npc-goblin.webp', lines: [['سلام (۱)', 550805], ['سلام (۲)', 550819], ['عصبانی', 550815], ['خداحافظی', 550814]] }
   };
-  var cur = 'dwarf', mode = 'both', token = 0, audio = null;
+  var cur = 'dwarf', mode = 'both', token = 0;
   var $ = function (id) { return document.getElementById(id); };
   var chat = $('dub-chat'), opts = $('dub-opts'), npcBtn = $('dub-npc');
   if (!chat || !opts || !npcBtn) return;
+  // one player for everything: a player that was started by the click may play the next sound too,
+  // a new Audio() created later (after the first sound ended) is blocked by Safari and phones
+  var A = new Audio();
+  A.preload = 'auto';
 
   function clock() {
     var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -25,16 +29,18 @@
   }
   function stop() {
     token++;
-    if (audio) { try { audio.pause(); } catch (e) { } audio = null; }
+    A.onended = null; A.onerror = null;
+    try { A.pause(); } catch (e) { }
     npcBtn.classList.remove('is-talk');
   }
   function play(url, done, fail) {
-    var my = token, a = new Audio(url), ended = false;
-    audio = a;
-    a.onended = function () { if (my === token && !ended) { ended = true; done(); } };
-    a.onerror = function () { if (my === token && !ended) { ended = true; fail(); } };
-    var pr = a.play();
-    if (pr && pr.catch) pr.catch(function () { if (my === token && !ended) { ended = true; fail(); } });
+    var my = token, over = false;
+    var end = function (f) { if (my === token && !over) { over = true; f(); } };
+    A.onended = function () { end(done); };
+    A.onerror = function () { end(fail); };
+    A.src = url;
+    var pr = A.play();
+    if (pr && pr.catch) pr.catch(function () { end(fail); });
   }
   function talk(i) {
     var n = NPC[cur], l = n.lines[i];
@@ -46,7 +52,7 @@
     (function next(k) {
       if (my !== token) return;
       if (k >= steps.length) { npcBtn.classList.remove('is-talk'); return; }
-      var lang = steps[k], en = lang === 'en';
+      var en = steps[k] === 'en';
       line('c-say', '<b>[' + n.name + ']</b> می‌گوید: <span class="c-lang">' + (en ? '(صدای انگلیسی بازی)' : '(دوبلهٔ فارسی)') + '</span> ♪ ' + l[0]);
       play(en ? EN + l[1] : CDN + 'fa-' + l[1] + '.mp3', function () { next(k + 1); }, function () {
         line('c-sys', 'این صدا بارگذاری نشد، یک بار دیگر امتحان کن.');
@@ -55,8 +61,9 @@
     })(0);
   }
   function build() {
-    var n = NPC[cur];
-    $('dub-npc-img').src = CDN + n.art;
+    var n = NPC[cur], img = $('dub-npc-img');
+    img.src = CDN + n.art;
+    img.alt = 'NPC ' + n.name;
     $('dub-tip-name').textContent = n.name;
     $('dub-gossip-title').textContent = n.name;
     opts.innerHTML = '';
@@ -68,7 +75,7 @@
     });
   }
   function pick(k) {
-    if (!NPC[k]) return;
+    if (!NPC[k] || k === cur) return;
     stop(); cur = k;
     Array.prototype.forEach.call(document.querySelectorAll('.wow-unit'), function (u) {
       var on = u.getAttribute('data-npc') === k;
@@ -85,6 +92,7 @@
   });
   npcBtn.addEventListener('click', function () { talk(0); });
   $('dub-bye').addEventListener('click', function () { stop(); line('c-say', '<b>[' + NPC[cur].name + ']</b> می‌گوید: به سلامت.'); });
+  window.addEventListener('pagehide', stop);
   build();
   line('c-sys', 'WoWFA voice: روی NPC یا یکی از گزینه‌ها کلیک کن تا صدایش را بشنوی.');
 })();
