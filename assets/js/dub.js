@@ -1,36 +1,90 @@
-/* wowfarsi: dub.html, one audio at a time. English = the game's own sound from the public CDN, Persian = our clip (wowfarsi-addon CDN). */
-"use strict";
 (function () {
-  var EN = "https://wow.zamimg.com/wowsounds/";
-  var FA = "https://cdn.jsdelivr.net/gh/pvwvuow/wowfarsi-addon@main/screenshots/fa-";
-  var audio = null, cur = null;
-  var status = document.getElementById("dub-status");
-  function say(t) { if (status) status.textContent = t || ""; }
+  'use strict';
+  var CDN = 'https://cdn.jsdelivr.net/gh/pvwvuow/wowfarsi-addon@main/screenshots/';
+  var EN = 'https://wow.zamimg.com/wowsounds/';
+  var NPC = {
+    dwarf: { name: 'کوتوله', art: 'npc-dwarf.webp', lines: [['سلام (۱)', 547893], ['سلام (۲)', 547899], ['عصبانی', 547906], ['خداحافظی', 547896]] },
+    goblin: { name: 'گابلین', art: 'npc-goblin.webp', lines: [['سلام (۱)', 550805], ['سلام (۲)', 550819], ['عصبانی', 550815], ['خداحافظی', 550814]] }
+  };
+  var cur = 'dwarf', mode = 'both', token = 0, audio = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var chat = $('dub-chat'), opts = $('dub-opts'), npcBtn = $('dub-npc');
+  if (!chat || !opts || !npcBtn) return;
+
+  function clock() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function line(cls, html) {
+    var p = document.createElement('p');
+    p.className = cls;
+    p.innerHTML = '<span class="c-t">' + clock() + '</span>' + html;
+    chat.appendChild(p);
+    while (chat.children.length > 40) chat.removeChild(chat.firstChild);
+    chat.scrollTop = chat.scrollHeight;
+  }
   function stop() {
-    if (audio) { try { audio.pause(); } catch (e) {} audio = null; }
-    if (cur) { cur.classList.remove("is-play"); cur = null; }
+    token++;
+    if (audio) { try { audio.pause(); } catch (e) { } audio = null; }
+    npcBtn.classList.remove('is-talk');
   }
-  function play(btn) {
-    if (cur === btn) { stop(); say(""); return; }
+  function play(url, done, fail) {
+    var my = token, a = new Audio(url), ended = false;
+    audio = a;
+    a.onended = function () { if (my === token && !ended) { ended = true; done(); } };
+    a.onerror = function () { if (my === token && !ended) { ended = true; fail(); } };
+    var pr = a.play();
+    if (pr && pr.catch) pr.catch(function () { if (my === token && !ended) { ended = true; fail(); } });
+  }
+  function talk(i) {
+    var n = NPC[cur], l = n.lines[i];
     stop();
-    var fa = btn.getAttribute("data-lang") === "fa";
-    var id = btn.getAttribute(fa ? "data-fa" : "data-en");
-    var a = new Audio(fa ? FA + id + ".mp3" : EN + id);
-    audio = a; cur = btn;
-    btn.classList.remove("is-err");
-    btn.classList.add("is-play");
-    say(fa ? "در حال پخش: فارسی" : "در حال پخش: صدای اصلی بازی (انگلیسی)");
-    a.addEventListener("ended", function () { if (cur === btn) { stop(); say(""); } });
-    a.addEventListener("error", function () {
-      if (cur === btn) { stop(); }
-      btn.classList.add("is-err");
-      say(fa ? "این نمونه بارگذاری نشد." : "صدای انگلیسی از CDN بارگذاری نشد، یک بار دیگر بزن.");
-    });
-    var p = a.play();
-    if (p && p.catch) p.catch(function () { /* autoplay or error: the error event reports it */ });
+    var my = token, steps = [];
+    if (mode !== 'fa') steps.push('en');
+    if (mode !== 'en') steps.push('fa');
+    npcBtn.classList.add('is-talk');
+    (function next(k) {
+      if (my !== token) return;
+      if (k >= steps.length) { npcBtn.classList.remove('is-talk'); return; }
+      var lang = steps[k], en = lang === 'en';
+      line('c-say', '<b>[' + n.name + ']</b> می‌گوید: <span class="c-lang">' + (en ? '(صدای انگلیسی بازی)' : '(دوبلهٔ فارسی)') + '</span> ♪ ' + l[0]);
+      play(en ? EN + l[1] : CDN + 'fa-' + l[1] + '.mp3', function () { next(k + 1); }, function () {
+        line('c-sys', 'این صدا بارگذاری نشد، یک بار دیگر امتحان کن.');
+        next(k + 1);
+      });
+    })(0);
   }
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest ? e.target.closest(".dub-btn") : null;
-    if (b) play(b);
+  function build() {
+    var n = NPC[cur];
+    $('dub-npc-img').src = CDN + n.art;
+    $('dub-tip-name').textContent = n.name;
+    $('dub-gossip-title').textContent = n.name;
+    opts.innerHTML = '';
+    n.lines.forEach(function (l, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'wow-opt'; b.textContent = l[0];
+      b.addEventListener('click', function () { talk(i); });
+      opts.appendChild(b);
+    });
+  }
+  function pick(k) {
+    if (!NPC[k]) return;
+    stop(); cur = k;
+    Array.prototype.forEach.call(document.querySelectorAll('.wow-unit'), function (u) {
+      var on = u.getAttribute('data-npc') === k;
+      u.classList.toggle('is-on', on); u.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    build();
+    line('c-sys', 'شما ' + NPC[k].name + ' را انتخاب کردید.');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.wow-unit'), function (u) {
+    u.addEventListener('click', function () { pick(u.getAttribute('data-npc')); });
   });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="dubmode"]'), function (r) {
+    r.addEventListener('change', function () { if (r.checked) mode = r.value; });
+  });
+  npcBtn.addEventListener('click', function () { talk(0); });
+  $('dub-bye').addEventListener('click', function () { stop(); line('c-say', '<b>[' + NPC[cur].name + ']</b> می‌گوید: به سلامت.'); });
+  build();
+  line('c-sys', 'WoWFA voice: روی NPC یا یکی از گزینه‌ها کلیک کن تا صدایش را بشنوی.');
 })();
