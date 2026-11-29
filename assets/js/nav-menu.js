@@ -170,6 +170,7 @@
     '<span class="rtx-wrap" data-dd="midnight"></span>' +
     '<a href="' + BASE + 'news.html"' + (M_NEWS ? ' class="is-active"' : "") + '>wowheadFA</a>' +
     '<a href="' + BASE + 'addon.html"' + (onPage("addon.html") ? ' class="is-active"' : "") + '>افزونه</a>' +
+    '<a href="' + BASE + 'dub.html"' + (onPage("dub.html") ? ' class="is-active"' : "") + '>دوبله فارسی</a>' +
     '<a href="' + BASE + 'status.html"' + (onPage("status.html") ? ' class="is-active"' : "") + '>وضعیت ترجمه</a>' +
     '<a href="' + BASE + 'report.html"' + (onPage("report.html") ? ' class="is-active"' : "") + '>گزارش باگ</a>' +
     '<a href="' + BASE + '14k.html" class="k14-nav' + (onPage("14k.html") ? " is-active" : "") + '" data-k14>' +
