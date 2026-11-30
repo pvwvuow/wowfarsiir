@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل کاربری — wowfarsi</title>
+<meta name="description" content="ورود و ثبت‌نام در wowfarsi: گزارش‌هایت را دنبال کن، ببین چند خط با گزارش تو درست شده و جایت را در لیدربرد ببین.">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css?v=20261101d">
+<link rel="stylesheet" href="assets/css/fantasy.css?v=20261025d">
+<link rel="stylesheet" href="assets/css/extra.css?v=20261025d">
+<link rel="stylesheet" href="assets/css/support.css?v=20261031a">
+<link rel="stylesheet" href="assets/css/addon.css?v=20261027a">
+<link rel="stylesheet" href="assets/css/account.css?v=20261130a">
+</head>
+<body>
+<div class="bg-layers" aria-hidden="true">
+  <div class="bg-photo"></div>
+  <div class="bg-veil"></div>
+  <div class="bg-grain"></div>
+</div>
+<div id="embers" aria-hidden="true" style="position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a href="index.html" class="nav-brand" aria-label="wowfarsi — خانه">
+      <span class="brand-logo"><img src="assets/img/logo.webp" alt="لوگوی wowfarsi"></span>
+      <b class="font-cinzel" dir="ltr">wowfarsi</b>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">خانه</a>
+      <a href="forever.html">Forever</a>
+      <a href="addon.html">افزونه</a>
+      <a href="status.html">وضعیت ترجمه</a>
+      <a href="report.html">گزارش باگ</a>
+      <a href="donate.html" class="dn-nav">حمایت</a>
+    </nav>
+  </div>
+  <div class="nav-rule"></div>
+</header>
+
+<main>
+<section class="section" style="padding-top:7.5rem" id="account">
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="sect-head reveal">
+    <div class="sect-head-row"><span class="wf-sect-line"></span><span class="wf-sect-dot"></span><h2>پنل کاربری</h2><span class="wf-sect-dot"></span><span class="wf-sect-line"></span></div>
+    <p class="sect-en font-cinzel" dir="ltr">wowfarsi · Account</p>
+  </div>
+
+  <div class="ac-wrap">
+
+    <!-- the account part is not switched on yet -->
+    <div class="ad-card ac-hide" id="ac-off">
+      <h3 class="ac-h">به‌زودی</h3>
+      <p class="ac-sub">ثبت‌نام و پنل کاربری به‌زودی روشن می‌شود. تا آن موقع گزارش‌ها را مثل همیشه از <a href="report.html">صفحهٔ گزارش</a> بفرست.</p>
+    </div>
+
+    <!-- signed out: sign in / sign up -->
+    <div class="ad-card ac-card ac-hide" id="ac-guest">
+      <div class="ac-tabs" role="tablist">
+        <button type="button" class="ac-tab" id="tab-in" role="tab" aria-selected="true">ورود</button>
+        <button type="button" class="ac-tab" id="tab-up" role="tab" aria-selected="false">ساخت اکانت</button>
+      </div>
+
+      <div id="pane-in">
+        <h3 class="ac-h">خوش برگشتی</h3>
+        <p class="ac-sub">وارد شو تا گزارش‌هایت به اسم خودت ثبت شود و جایت را در لیدربرد ببینی.</p>
+        <form class="ac-form" id="in-form" novalidate>
+          <div class="ac-field">
+            <label class="ac-label" for="in-user">نام کاربری</label>
+            <input class="ac-in ltr" id="in-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" required>
+          </div>
+          <div class="ac-field">
+            <label class="ac-label" for="in-pass">رمز</label>
+            <div class="ac-pw">
+              <input class="ac-in ltr" id="in-pass" type="password" autocomplete="current-password" maxlength="72" required>
+              <button type="button" class="ac-eye" data-eye="in-pass">نمایش</button>
+            </div>
+          </div>
+          <div class="ac-btns">
+            <button type="submit" class="btn btn-medallion" id="in-go">ورود</button>
+          </div>
+          <p class="ac-msg" id="in-msg" aria-live="polite"></p>
+          <p class="ac-hint">رمزت را فراموش کرده‌ای؟ از <a href="report.html">صفحهٔ گزارش</a> (ناشناس) برای ما بنویس و نام کاربری‌ات را بگو تا بازش کنیم.</p>
+        </form>
+      </div>
+
+      <div id="pane-up" class="ac-hide">
+        <h3 class="ac-h">اکانت تازه</h3>
+        <p class="ac-sub">ایمیل نمی‌خواهیم. فقط یک نام کاربری و یک رمز. با اکانت، هر گزارشی که بفرستی به اسم تو ثبت می‌شود و می‌بینی چند خط با گزارش تو درست شده.</p>
+        <form class="ac-form" id="up-form" novalidate>
+          <div class="ac-field">
+            <label class="ac-label" for="su-user">نام کاربری</label>
+            <input class="ac-in ltr" id="su-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="e.g. arthas_fa" required>
+            <p class="ac-hint">حروف انگلیسی کوچک، عدد و _ از ۳ تا ۲۰ نویسه. بعداً عوض نمی‌شود. اسم کاراکترت در بازی را این‌جا نگذار.</p>
+            <p class="ac-msg" id="su-user-msg" aria-live="polite"></p>
+          </div>
+          <div class="ac-field">
+            <label class="ac-label" for="su-name">نام نمایشی</label>
+            <input class="ac-in" id="su-name" maxlength="32" placeholder="همان اسمی که در لیدربرد دیده می‌شود">
+            <p class="ac-hint">فارسی یا انگلیسی. هر وقت خواستی از پنل عوضش کن.</p>
+          </div>
+          <div class="ac-field">
+            <label class="ac-label" for="su-pass">رمز</label>
+            <div class="ac-pw">
+              <input class="ac-in ltr" id="su-pass" type="password" autocomplete="new-password" maxlength="72" required>
+              <button type="button" class="ac-eye" data-eye="su-pass">نمایش</button>
+            </div>
+            <div class="ac-meter"><i id="su-meter"></i></div>
+            <p class="ac-hint">دست‌کم ۸ نویسه. رمزی که جای دیگر هم داری را نگذار.</p>
+          </div>
+          <div class="ac-field">
+            <label class="ac-label" for="su-pass2">تکرار رمز</label>
+            <input class="ac-in ltr" id="su-pass2" type="password" autocomplete="new-password" maxlength="72" required>
+          </div>
+          <label class="ac-check"><input type="checkbox" id="su-board" checked><span>اسمم در لیدربرد دیده شود (هر وقت خواستی خاموشش کن)</span></label>
+          <label class="ac-check"><input type="checkbox" id="su-rules"><span>قبول دارم: یک اکانت برای هر نفر، گزارش ساختگی یا تکراری برای امتیاز نمی‌فرستم، و اسم نمایشی توهین‌آمیز نمی‌گذارم. اکانتی که این‌ها را رعایت نکند از لیدربرد برداشته می‌شود.</span></label>
+          <div class="ac-btns">
+            <button type="submit" class="btn btn-medallion" id="up-go">ساخت اکانت</button>
+          </div>
+          <p class="ac-msg" id="up-msg" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- signed in: the panel -->
+    <div class="ac-hide" id="ac-panel" style="display:grid;gap:1.2rem">
+      <div class="ad-card ac-card">
+        <div class="ac-hero">
+          <div class="ac-av" id="pn-av">?</div>
+          <div class="ac-who">
+            <b id="pn-name"></b>
+            <span class="ac-user" id="pn-user"></span>
+            <span class="ac-join" id="pn-join"></span>
+            <span class="ac-tier" id="pn-tier">Poor</span>
+          </div>
+          <div class="ac-rank"><b id="pn-rank">–</b><small id="pn-rank-of"></small></div>
+        </div>
+        <div class="ac-stats">
+          <div class="ac-stat"><b id="st-sent">–</b><span>گزارش ارسالی</span></div>
+          <div class="ac-stat"><b id="st-help">–</b><span>گزارش مفید</span></div>
+          <div class="ac-stat"><b id="st-fix">–</b><span>خط درست‌شده</span></div>
+          <div class="ac-stat"><b id="st-rate">–</b><span>درصد مفید</span></div>
+        </div>
+        <div class="ac-next ac-hide" id="pn-next">
+          <p id="pn-next-t"></p>
+          <div class="ac-bar"><i id="pn-next-bar"></i></div>
+        </div>
+        <p class="ac-msg" id="pn-msg" aria-live="polite"></p>
+      </div>
+
+      <div class="ad-card ac-card">
+        <h3 class="ac-h">گزارش‌های من</h3>
+        <p class="ac-sub">گزارش‌هایی که با این اکانت فرستادی. بعد از هر نسخهٔ تازهٔ افزونه وضعیتشان به‌روز می‌شود: «در صف بررسی»، «بررسی شد» یا تعداد خط‌هایی که با آن درست شد.</p>
+        <div class="ac-list" id="pn-reps"><p class="ac-empty">در حال بارگذاری…</p></div>
+        <div class="ac-btns" style="margin-top:1rem"><a class="btn btn-medallion" href="report.html">ارسال گزارش تازه</a></div>
+      </div>
+
+      <div id="pn-board"></div>
+
+      <div class="ad-card ac-card">
+        <h3 class="ac-h">تنظیمات</h3>
+        <div class="ac-set">
+          <div>
+            <form class="ac-form" id="set-form" novalidate>
+              <div class="ac-field">
+                <label class="ac-label" for="set-name">نام نمایشی</label>
+                <input class="ac-in" id="set-name" maxlength="32">
+              </div>
+              <label class="ac-check"><input type="checkbox" id="set-board"><span>اسمم در لیدربرد دیده شود</span></label>
+              <div class="ac-btns"><button type="submit" class="btn btn-medallion" id="set-go">ذخیره</button></div>
+              <p class="ac-msg" id="set-msg" aria-live="polite"></p>
+            </form>
+          </div>
+          <div>
+            <form class="ac-form" id="pw-form" novalidate>
+              <div class="ac-field">
+                <label class="ac-label" for="pw-cur">رمز فعلی</label>
+                <div class="ac-pw">
+                  <input class="ac-in ltr" id="pw-cur" type="password" autocomplete="current-password" maxlength="72">
+                  <button type="button" class="ac-eye" data-eye="pw-cur">نمایش</button>
+                </div>
+              </div>
+              <div class="ac-field">
+                <label class="ac-label" for="pw-new">رمز تازه</label>
+                <input class="ac-in ltr" id="pw-new" type="password" autocomplete="new-password" maxlength="72">
+                <div class="ac-meter"><i id="pw-meter"></i></div>
+              </div>
+              <div class="ac-field">
+                <label class="ac-label" for="pw-new2">تکرار رمز تازه</label>
+                <input class="ac-in ltr" id="pw-new2" type="password" autocomplete="new-password" maxlength="72">
+              </div>
+              <div class="ac-btns"><button type="submit" class="btn btn-stone" id="pw-go">عوض کردن رمز</button></div>
+              <p class="ac-msg" id="pw-msg" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+        <div class="ac-btns" style="margin-top:1.2rem"><button type="button" class="btn btn-stone" id="out-go">خروج از اکانت</button></div>
+        <div class="ac-danger">
+          <p class="ac-hint" style="margin-bottom:.6rem">پاک کردن اکانت برگشت ندارد: اکانت، جایت در لیدربرد و فهرست گزارش‌هایت پاک می‌شود. خودِ گزارش‌ها و ترجمه‌هایی که با آن‌ها درست شده در افزونه می‌مانند. برای تأیید، نام کاربری‌ات را بنویس.</p>
+          <div class="ac-btns">
+            <input class="ac-in ltr" id="del-confirm" style="max-width:14rem" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button type="button" class="btn btn-stone btn-danger" id="del-go">پاک کردن اکانت</button>
+          </div>
+          <p class="ac-msg" id="del-msg" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-note reveal">
+      <p><b>چه چیزی ذخیره می‌شود؟</b> نام کاربری، نام نمایشی، رمز (رمزنگاری‌شده؛ ما هم نمی‌بینیمش) و برای هر گزارش با اکانت: نوعش، یک خط از توضیحش، نسخهٔ افزونه و زمانش. ایمیل، شماره یا اسم کاراکتر نمی‌گیریم.</p>
+      <p>گزارش ناشناس هم مثل قبل کار می‌کند و به هیچ اکانتی وصل نمی‌شود.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="brand-logo"><img src="assets/img/logo.webp" alt="wowfarsi"></div>
+  <p class="footer-word font-cinzel" dir="ltr">wowfarsi</p>
+  <p class="footer-line">ساخته‌شده برای جامعهٔ ایرانیِ وارکرفت</p>
+  <div class="footer-links">
+    <a href="index.html">خانه</a>
+    <span>✦</span>
+    <a href="forever.html">Forever</a>
+    <span>✦</span>
+    <a href="addon.html">افزونه</a>
+    <span>✦</span>
+    <a href="report.html">گزارش</a>
+  </div>
+  <p class="footer-note">پروژه‌ای هواداری و غیرتجاری است. World of Warcraft و دارایی‌های مرتبط با آن متعلق به Blizzard Entertainment است.</p>
+  <p class="footer-note" dir="ltr">World of Warcraft is a trademark of Blizzard Entertainment, Inc. This is a fan-made Persian translation, not affiliated with or endorsed by Blizzard.</p>
+</footer>
+
+<script src="assets/js/main.js?v=20261104b"></script>
+<script src="assets/js/support.js?v=20261031a"></script>
+<script src="assets/js/nav-menu.js?v=20261115b"></script>
+<script src="assets/js/wf-account.js?v=20261130a"></script>
+<script src="assets/js/leaderboard.js?v=20261130a"></script>
+<script src="assets/js/account.js?v=20261130a"></script>
+</body>
+</html>
