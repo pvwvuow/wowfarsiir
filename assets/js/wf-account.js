@@ -391,13 +391,13 @@
       var st = document.createElement("style");
       st.id = "wfacc-chip-css";
       st.textContent =
-        ".wfacc-chip{display:inline-flex;align-items:center;gap:.45rem;margin-inline-start:.9rem;padding:.3rem .75rem .3rem .35rem;border:1px solid rgba(212,175,55,.4);border-radius:999px;background:rgba(0,0,0,.35);color:#e9dfc6;font-size:13px;text-decoration:none;white-space:nowrap;transition:border-color .2s,background .2s}" +
-        ".wfacc-chip:hover{border-color:#d4af37;background:rgba(212,175,55,.12)}" +
-        ".wfacc-chip.is-active{border-color:#d4af37;color:#f5d97a}" +
-        ".wfacc-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#d4af37,#7a5c12);color:#140e04;font-weight:800;font-size:12px}" +
-        ".wfacc-chip.out{padding:.3rem .8rem}" +
+        ".wfacc-chip{display:inline-flex;align-items:center;gap:.5rem;margin-inline-start:.9rem;padding:.35rem .15rem;border-bottom:1px solid rgba(240,199,94,.35);color:#e9dfc6;font-size:13px;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}" +
+        ".wfacc-chip:hover{border-bottom-color:#f0c75e;color:#f6e0a3}" +
+        ".wfacc-chip.is-active{border-bottom-color:#f0c75e;color:#f0c75e}" +
+        ".wfacc-av{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid rgba(240,199,94,.6);background:#080b13;color:#f0c75e;font-weight:800;font-size:11px}" +
+        ".wfacc-chip.out::before{content:\"\";width:4px;height:4px;background:#f0c75e;transform:rotate(45deg)}" +
         ".wfacc-chip .wfacc-nm{max-width:9rem;overflow:hidden;text-overflow:ellipsis}" +
-        "@media(max-width:860px){.wfacc-chip .wfacc-nm{display:none}.wfacc-chip{padding:.25rem}.wfacc-chip.out .wfacc-nm{display:inline}}";
+        "@media(max-width:860px){.wfacc-chip .wfacc-nm{display:none}.wfacc-chip{padding:.25rem;border-bottom:0}.wfacc-chip.out .wfacc-nm{display:inline}}";
       document.head.appendChild(st);
     }
     var a = document.getElementById("wfacc-chip");
