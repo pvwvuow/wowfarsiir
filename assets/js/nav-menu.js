@@ -5,8 +5,12 @@
    with the SAME nav, in the SAME order (Forever first since 5 Nov 2026:
    the site's focus is WoW Forever; Midnight is translated and maintained):
 
-     خانه · Forever · Midnight ▾ · wowheadFA · افزونه
-           · وضعیت ترجمه · گزارش باگ · حمایت
+     خانه · Forever · wowheadFA · افزونه · دوبله فارسی
+           · گزارش باگ · 14k · حمایت
+
+   (30 Nov 2026, the owner: Midnight ▾ and وضعیت ترجمه are OFF the top nav for now,
+   they come back later. To bring them back: put the two lines marked TEMP-OFF back into
+   the html below and delete the tempOff block. The Midnight dropdown code stays here.)
 
    (25 Nov 2026, the owner: حرفه‌ها and آیتم‌ها left the top nav; both live
    inside the Forever hub, so their pages light up «Forever». گزارش باگ =
@@ -112,6 +116,24 @@
   var nav = document.querySelector(".nav-links");
   var header = document.querySelector("header.nav");
   if (!nav || !header) return;
+
+  /* TEMP-OFF (30 Nov 2026, the owner): Midnight ▾ and وضعیت ترجمه are hidden from the top nav
+     for now. This runs on EVERY page, also when another script (support.js fixNav, retail.js
+     chrome) built or re-adds the nav, and keeps watching so they never come back by accident. */
+  var TEMP_OFF = /(?:^|[/])(?:status|retail)\.html(?:[?#].*)?$/;
+  function tempOff() {
+    Array.prototype.forEach.call(nav.querySelectorAll(".rtx-wrap"), function (w) {
+      if (w.parentNode) w.parentNode.removeChild(w);
+    });
+    Array.prototype.forEach.call(nav.querySelectorAll("a"), function (a) {
+      if (TEMP_OFF.test(a.getAttribute("href") || "") && a.parentNode) a.parentNode.removeChild(a);
+    });
+  }
+  tempOff();
+  if (window.MutationObserver) {
+    new MutationObserver(tempOff).observe(nav, { childList: true, subtree: true });
+  }
+
   if (nav.dataset.canonical === "1") return; // already canonical
 
   /* ------------------------------------------------ paths */
@@ -175,11 +197,11 @@
   var html =
     '<a href="' + (ON_INDEX ? "#top" : BASE + "index.html") + '">خانه</a>' +
     '<a href="' + BASE + 'forever.html"' + (M_FVR ? ' class="is-active"' : "") + '>Forever</a>' +
-    '<span class="rtx-wrap" data-dd="midnight"></span>' +
+    /* TEMP-OFF: '<span class="rtx-wrap" data-dd="midnight"></span>' + */
     '<a href="' + BASE + 'news.html"' + (M_NEWS ? ' class="is-active"' : "") + '>wowheadFA</a>' +
     '<a href="' + BASE + 'addon.html"' + (onPage("addon.html") ? ' class="is-active"' : "") + '>افزونه</a>' +
     '<a href="' + BASE + 'dub.html"' + (onPage("dub.html") ? ' class="is-active"' : "") + '>دوبله فارسی</a>' +
-    '<a href="' + BASE + 'status.html"' + (onPage("status.html") ? ' class="is-active"' : "") + '>وضعیت ترجمه</a>' +
+    /* TEMP-OFF: '<a href="' + BASE + 'status.html"' + (onPage("status.html") ? ' class="is-active"' : "") + '>وضعیت ترجمه</a>' + */
     '<a href="' + BASE + 'report.html"' + (onPage("report.html") ? ' class="is-active"' : "") + '>گزارش باگ</a>' +
     '<a href="' + BASE + '14k.html" class="k14-nav' + (onPage("14k.html") ? " is-active" : "") + '" data-k14>' +
       '<i class="k14-dot" aria-hidden="true"></i><span class="k14-t">14k</span></a>' +
