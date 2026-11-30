@@ -1,4 +1,4 @@
-/* wowfarsi leaderboard v2 (30 Nov 2026): who helped the addon most with their reports.
+/* wowfarsi leaderboard v3 (30 Nov 2026, ledger rows, no avatars): who helped the addon most with their reports.
    WFLB.render(container, opt) draws a slim ranked list into container. Needs wf-account.js.
    opt.top (or data-top on the container): how many rows, default 20.
    opt.bare: no own panel and title (the account panel draws those), errors stay visible.
@@ -21,9 +21,8 @@
 
     var card = el("div", bare ? "lb" : "lb ac-surface");
     if (!bare) {
-      var head = el("div", "lb-head");
-      head.appendChild(el("h3", "", "لیدربرد"));
-      head.appendChild(el("span", "", "خط‌های درست‌شده"));
+      var head = el("h3", "ac-h lb-head", "لیدربرد");
+      head.appendChild(el("small", "", "Top " + top));
       card.appendChild(head);
     }
     var body = el("div", "lb-body");
@@ -38,10 +37,10 @@
       var s = A.session(), a;
       if (!s) {
         f.appendChild(el("span", "", "با اکانت گزارش بفرست تا اسمت این‌جا بیاید."));
-        a = el("a", "ac-btn ghost block", "ورود / ثبت‌نام");
+        a = el("a", "btn btn-stone btn-sm ac-block", "ورود / ثبت‌نام");
         a.href = A.base + "account.html?next=report.html";
       } else {
-        a = el("a", "ac-btn ghost block", "پنل کاربری من");
+        a = el("a", "btn btn-stone btn-sm ac-block", "پنل کاربری من");
         a.href = A.base + "account.html";
       }
       f.appendChild(a);
@@ -52,9 +51,6 @@
       var li = el("li", "lb-row" + (u.rank <= 3 ? " r" + u.rank : "") + (u.username === me ? " me" : ""));
       li.title = "@" + u.username + " · " + faNum(u.helped) + " گزارش مفید از " + faNum(u.sent);
       li.appendChild(el("span", "lb-pos", faNum(u.rank)));
-      var av = el("span", "lb-av", A.initial(u.name));
-      av.style.setProperty("--tier", u.tier.color);
-      li.appendChild(av);
       var nm = el("span", "lb-nm");
       nm.appendChild(el("b", "", u.name));
       var t = el("small", "", u.tier.name);
