@@ -328,6 +328,7 @@
             if (c && typeof c.r === "string" && c.at) {
               var o = by[c.r] || (by[c.r] = { n: 0, at: c.at, d: c.d || "" });
               o.n += Math.max(0, Number(c.n) || 0);
+              if (c.a) o.a = 1; /* an anonymous report: summed as one entry, never an account's */
               if (c.at < o.at) o.at = c.at;
               if ((c.d || "") > o.d) o.d = c.d;
             }
@@ -339,7 +340,7 @@
   }
   /* a credit counts only for a row the account made before the report arrived (2 min slack) */
   function counts(rowSent, c) {
-    if (!c || !rowSent || !c.at) return false;
+    if (!c || c.a || !rowSent || !c.at) return false;
     var a = Date.parse(rowSent), b = Date.parse(c.at);
     return isFinite(a) && isFinite(b) && a <= b + 120000;
   }
@@ -369,7 +370,18 @@
             if (c.d > u.last) u.last = c.d;
           }
         });
+        /* every anonymous report that got a fix, summed as one entry (owner, 30 Nov 2026) */
+        var anon = { username: "", anon: true, name: "\u0646\u0627\u0634\u0646\u0627\u0633", joined: "~", sent: 0, helped: 0, fixes: 0, last: "" };
+        Object.keys(by).forEach(function (r) {
+          var c = by[r];
+          if (!c.a || !(c.n > 0)) return;
+          anon.sent += 1;
+          anon.helped += 1;
+          anon.fixes += c.n;
+          if (c.d > anon.last) anon.last = c.d;
+        });
         var list = Object.keys(users).map(function (k) { return users[k]; })
+          .concat(anon.fixes > 0 ? [anon] : [])
           .filter(function (u) { return u.fixes > 0; })
           .sort(function (a, b) {
             return (b.fixes - a.fixes) || (b.helped - a.helped) || String(a.joined).localeCompare(String(b.joined));
