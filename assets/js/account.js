@@ -210,6 +210,11 @@
     sc.appendChild(el("span", "ac-pill " + st.kind,
       st.kind === "fixed" ? faNum(st.n) + " خط درست شد" :
       st.kind === "seen" ? "بررسی شد" : "در صف بررسی"));
+    if (x.fresh) {
+      var nw = el("span", "rpi-new", "\u062a\u0627\u0632\u0647");
+      nw.style.cssText = "display:inline-block;margin-inline-start:.6rem;padding:0 .4rem;border:1px solid rgba(240,199,94,.55);color:#f6e0a3;font-size:.68rem;font-weight:800;line-height:1.5";
+      sc.appendChild(nw);
+    }
     it.appendChild(sc);
     return it;
   }
@@ -299,6 +304,20 @@
         $("lv-text").textContent = "به بالاترین سطح رسیده‌ای. دمت گرم!";
       }
 
+      /* owner, 30 Nov 2026: a report that got fixed tells its player. The fixed ids already
+         seen on this device are kept, so the note shows once per newly fixed report. */
+      var seenKey = "wfacc-fixed-" + s.uid, seen = {};
+      try { (JSON.parse(localStorage.getItem(seenKey)) || []).forEach(function (id) { seen[id] = 1; }); } catch (e) { seen = {}; }
+      var fixedRows = rows.filter(function (x) { return x.st.kind === "fixed"; });
+      var fresh = fixedRows.filter(function (x) { return !seen[x.r.id]; });
+      if (fresh.length) {
+        fresh.forEach(function (x) { x.fresh = true; });
+        var nf = fresh.reduce(function (a, x) { return a + x.st.n; }, 0);
+        msg("pn-msg", "\u2713 " + (fresh.length === 1 ? "\u06cc\u06a9\u06cc \u0627\u0632 \u06af\u0632\u0627\u0631\u0634\u200c\u0647\u0627\u06cc\u062a" : faNum(fresh.length) + " \u06af\u0632\u0627\u0631\u0634\u062a") +
+          " \u062f\u0631\u0633\u062a \u0634\u062f: " + faNum(nf) + " \u062e\u0637 \u0628\u0627 \u06a9\u0645\u06a9 \u062a\u0648 \u0641\u0627\u0631\u0633\u06cc \u06cc\u0627 \u0627\u0635\u0644\u0627\u062d \u0634\u062f \u0648 \u062f\u0631 \u0622\u062e\u0631\u06cc\u0646 \u0646\u0633\u062e\u0647\u0654 \u0627\u0641\u0632\u0648\u0646\u0647 \u0647\u0633\u062a. \u0645\u0645\u0646\u0648\u0646!", "ok");
+      }
+      try { localStorage.setItem(seenKey, JSON.stringify(fixedRows.map(function (x) { return x.r.id; }))); } catch (e) { /* private mode */ }
+
       drawRecent();
       drawReps();
 
@@ -311,7 +330,7 @@
           var me = b.list.filter(function (u) { return u.username === p.username; })[0];
           if (me) {
             $("st-rank").textContent = "#" + faNum(me.rank);
-            $("st-rank-of").textContent = "از " + faNum(b.list.length) + " بازیکن";
+            $("st-rank-of").textContent = "از " + faNum(b.list.filter(function (u) { return !u.anon; }).length) + " بازیکن";
           } else {
             $("st-rank-of").textContent = p.show_on_board ? "بعد از اولین اصلاح" : "در لیدربرد پنهانی";
           }
