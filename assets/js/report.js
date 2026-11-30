@@ -5,7 +5,12 @@
    pvwvuow/wowheadFA data/wowfa_reports/. ntfy keeps messages 12 h, so the bot
    always sees them. Long reports go as numbered parts (ntfy message limit 4 KB).
    If the inbox cannot be reached, the GitHub issue button appears as plan B.
-   The WoWFA.lua file is read in the browser; only its WoWFA_Harvest block is used. */
+   The WoWFA.lua file is read in the browser; only its WoWFA_Harvest block is used.
+   30 Nov 2026 (accounts, wf-account.js): a signed-in player picks "with my account" or
+   "anonymous". With the account a row (report id, kind, one line of the text, build) is saved
+   in the site database FIRST, then the report goes to the inbox with the same id and an
+   "Account: @name" line; a fix that comes from it is credited in pvwvuow/wowfa2
+   docs/credits.json and shows in the player's panel and on the leaderboard. */
 (function () {
   "use strict";
   var INBOX = "https://ntfy.sh/wowfarsi-rep-q7m3x9k2v8";
@@ -14,6 +19,7 @@
   var KIND = { bug: "Bug", wrong: "Wrong translation", missing: "Not translated", idea: "Idea", other: "Other" };
   var $ = function (id) { return document.getElementById(id); };
   var harvest = "", busy = false;
+  var ACC = window.WFACC && window.WFACC.on ? window.WFACC : null;
 
   function msg(el, text, cls) { el.textContent = text; el.className = "rp-msg" + (cls ? " " + cls : ""); }
   function faNum(v) { return String(v).replace(/[0-9]/g, function (d) { return "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9".charAt(+d); }); }
@@ -39,7 +45,8 @@
       .filter(function (l) { return l.indexOf("WoWFA ") === 0; });
   }
 
-  function build() {
+  /* acct = { user, id } when the report goes with the player's account */
+  function build(acct) {
     var text = $("rp-text").value.trim();
     var status = $("rp-status").value.trim();
     var head = statusLines(status)[0] || "";
@@ -47,11 +54,15 @@
     var short = (text || head || "").replace(/\s+/g, " ").slice(0, 60);
     var title = "[" + KIND[kind()] + "] " + (ver ? ver + " " : "") + (short || "report");
     var body = "**Type:** " + KIND[kind()] + "\n\n";
+    if (acct) body += "**Account:** @" + acct.user + " (ref " + acct.id + ")\n\n";
     if (text) body += "### Description\n" + text + "\n\n";
     if (status) body += "### Status line\n```\n" + status + "\n```\n\n";
     if (harvest) body += "### WoWFA_Harvest\n```lua\n" + harvest + "\n```\n\n";
     body += "_Sent from wowfarsi.ir/report_";
-    return { title: title, body: body, empty: !text && !status && !harvest };
+    return {
+      title: title, body: body, empty: !text && !status && !harvest,
+      summary: (text || head || "").replace(/\s+/g, " ").trim().slice(0, 160), build: ver.slice(0, 40)
+    };
   }
 
   function copy(s) {
@@ -105,8 +116,8 @@
         throw e;
       });
   }
-  function sendInbox(full, onStep) {
-    var parts = split(full), id = rid(), i = 0;
+  function sendInbox(full, onStep, fixedId) {
+    var parts = split(full), id = fixedId || rid(), i = 0;
     if (parts.length > MAX_PARTS) return Promise.reject(new Error("too long"));
     function next() {
       if (i >= parts.length) return Promise.resolve(id);
@@ -117,6 +128,47 @@
       });
     }
     return next();
+  }
+
+  /* ---------- with my account / anonymous ---------- */
+  var who = $("rp-who");
+  function paintWho() {
+    if (!who || !ACC) return;
+    var s = ACC.session();
+    who.hidden = false;
+    who.textContent = "";
+    var el = ACC.el;
+    who.appendChild(el("span", "rp-label", "فرستنده"));
+    if (s) {
+      var prev = (document.querySelector('#rp-who input:checked') || {}).value || "acc";
+      var opts = el("div", "rp-who-opts");
+      [["acc", "با اکانتم (" + (s.name || s.username) + ")"], ["anon", "ناشناس"]].forEach(function (o) {
+        var lab = el("label"), inp = document.createElement("input");
+        inp.type = "radio"; inp.name = "who"; inp.value = o[0]; inp.checked = prev === o[0];
+        lab.appendChild(inp);
+        lab.appendChild(el("span", "", o[1]));
+        opts.appendChild(lab);
+      });
+      who.appendChild(opts);
+      var p = el("p", "", "با اکانت: گزارش در پنلت ثبت می‌شود و هر خطی که با آن درست شود برایت امتیاز لیدربرد است. ناشناس: به هیچ اکانتی وصل نمی‌شود.");
+      who.appendChild(p);
+    } else {
+      var q = el("p");
+      q.appendChild(document.createTextNode("الان ناشناس می‌فرستی. می‌خواهی اسمت در لیدربرد بیاید و ببینی گزارشت چه کرد؟ "));
+      var a = el("a", "", "وارد شو یا اکانت بساز");
+      a.href = ACC.base + "account.html?next=report.html";
+      q.appendChild(a);
+      who.appendChild(q);
+    }
+  }
+  function withAccount() {
+    if (!ACC || !ACC.session()) return null;
+    var r = document.querySelector('#rp-who input:checked');
+    return r && r.value === "acc" ? ACC.session() : null;
+  }
+  if (ACC) {
+    paintWho();
+    ACC.onChange(paintWho);
   }
 
   /* ---------- plan B: prefilled GitHub issue ---------- */
@@ -168,26 +220,59 @@
   if (gh) gh.addEventListener("click", sendGithub);
 
   $("rp-send").addEventListener("click", function () {
-    var r = build(), el = $("rp-msg"), btn = this, hp = $("rp-hp");
+    var el = $("rp-msg"), btn = this, hp = $("rp-hp");
     if (busy) return;
+    var me = withAccount();
+    var acct = me ? { user: me.username, id: rid() } : null;
+    var r = build(acct);
     if (r.empty) { msg(el, "\u0627\u0648\u0644 \u062a\u0648\u0636\u06cc\u062d \u06cc\u0627 \u062e\u0637 \u0648\u0636\u0639\u06cc\u062a \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633.", "err"); return; }
     if (hp && hp.value) { msg(el, "\u2713 \u0627\u0631\u0633\u0627\u0644 \u0634\u062f.", "ok"); return; }
     if (dayGet().n >= DAY_MAX) { msg(el, "\u0627\u0645\u0631\u0648\u0632 \u0627\u0632 \u0627\u06cc\u0646 \u062f\u0633\u062a\u06af\u0627\u0647 \u06af\u0632\u0627\u0631\u0634 \u0632\u06cc\u0627\u062f\u06cc \u0641\u0631\u0633\u062a\u0627\u062f\u0647 \u0634\u062f\u0647\u061b \u0641\u0631\u062f\u0627 \u062f\u0648\u0628\u0627\u0631\u0647 \u0627\u0645\u062a\u062d\u0627\u0646 \u06a9\u0646.", "err"); return; }
+    if (split(r.title + "\n\n" + r.body).length > MAX_PARTS) {
+      msg(el, "\u06af\u0632\u0627\u0631\u0634 \u0628\u0631\u0627\u06cc \u0627\u0631\u0633\u0627\u0644 \u0645\u0633\u062a\u0642\u06cc\u0645 \u062e\u06cc\u0644\u06cc \u0628\u0644\u0646\u062f \u0627\u0633\u062a\u061b \u0628\u0627 \u062f\u06a9\u0645\u0647\u0654 \u06af\u06cc\u062a\u200c\u0647\u0627\u0628 \u0628\u0641\u0631\u0633\u062a.", "err");
+      if (gh) gh.style.display = "";
+      return;
+    }
     busy = true; btn.disabled = true;
     msg(el, "\u062f\u0631 \u062d\u0627\u0644 \u0627\u0631\u0633\u0627\u0644\u2026");
-    sendInbox(r.title + "\n\n" + r.body, function (i, n) {
-      if (n > 1) msg(el, "\u062f\u0631 \u062d\u0627\u0644 \u0627\u0631\u0633\u0627\u0644\u2026 " + faNum(i) + " \u0627\u0632 " + faNum(n));
+
+    /* with the account: the database row first (if that fails nothing is sent, the player
+       decides: try again or send anonymously) */
+    var first = acct
+      ? ACC.addReport({ id: acct.id, kind: kind(), summary: r.summary, build: r.build }).then(null, function (e) {
+          var x = new Error(e.message); x.acc = true; throw x;
+        })
+      : Promise.resolve();
+
+    first.then(function () {
+      return sendInbox(r.title + "\n\n" + r.body, function (i, n) {
+        if (n > 1) msg(el, "\u062f\u0631 \u062d\u0627\u0644 \u0627\u0631\u0633\u0627\u0644\u2026 " + faNum(i) + " \u0627\u0632 " + faNum(n));
+      }, acct && acct.id).then(null, function (e) {
+        /* the report did not arrive: take the row back so the panel shows no ghost report */
+        if (acct) ACC.dropReport(acct.id).then(null, function () { /* stays as "waiting", never credited */ });
+        throw e;
+      });
     }).then(function () {
       dayAdd();
-      msg(el, "\u2713 \u06af\u0632\u0627\u0631\u0634\u062a \u0631\u0633\u06cc\u062f\u060c \u0645\u0645\u0646\u0648\u0646! \u062f\u0631 \u0646\u0633\u062e\u0647\u0654 \u0628\u0639\u062f\u06cc \u0627\u0641\u0632\u0648\u0646\u0647 \u0627\u0639\u0645\u0627\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f.", "ok");
+      msg(el, acct
+        ? "\u2713 \u06af\u0632\u0627\u0631\u0634\u062a \u0628\u0627 \u0627\u06a9\u0627\u0646\u062a\u062a \u0631\u0633\u06cc\u062f\u060c \u0645\u0645\u0646\u0648\u0646! \u0646\u062a\u06cc\u062c\u0647\u200c\u0627\u0634 \u0631\u0627 \u062f\u0631 \u067e\u0646\u0644 \u06a9\u0627\u0631\u0628\u0631\u06cc \u0628\u0628\u06cc\u0646."
+        : "\u2713 \u06af\u0632\u0627\u0631\u0634\u062a \u0631\u0633\u06cc\u062f\u060c \u0645\u0645\u0646\u0648\u0646! \u062f\u0631 \u0646\u0633\u062e\u0647\u0654 \u0628\u0639\u062f\u06cc \u0627\u0641\u0632\u0648\u0646\u0647 \u0627\u0639\u0645\u0627\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f.", "ok");
       $("rp-text").value = "";
     }, function (e) {
+      if (e && e.acc) {
+        msg(el, "\u062b\u0628\u062a \u0628\u0627 \u0627\u06a9\u0627\u0646\u062a \u0646\u0634\u062f: " + e.message + " \u062f\u0648\u0628\u0627\u0631\u0647 \u0628\u0632\u0646\u060c \u06cc\u0627 \u00ab\u0646\u0627\u0634\u0646\u0627\u0633\u00bb \u0631\u0627 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646 \u0648 \u0628\u0641\u0631\u0633\u062a.", "err");
+        return;
+      }
       var long = e && e.message === "too long";
       msg(el, long ? "\u06af\u0632\u0627\u0631\u0634 \u0628\u0631\u0627\u06cc \u0627\u0631\u0633\u0627\u0644 \u0645\u0633\u062a\u0642\u06cc\u0645 \u062e\u06cc\u0644\u06cc \u0628\u0644\u0646\u062f \u0627\u0633\u062a\u061b \u0628\u0627 \u062f\u06a9\u0645\u0647\u0654 \u06af\u06cc\u062a\u200c\u0647\u0627\u0628 \u0628\u0641\u0631\u0633\u062a."
                    : "\u0627\u0631\u0633\u0627\u0644 \u0646\u0634\u062f (\u0627\u06cc\u0646\u062a\u0631\u0646\u062a \u06cc\u0627 \u0641\u06cc\u0644\u062a\u0631). \u06cc\u06a9 \u0628\u0627\u0631 \u062f\u06cc\u06af\u0631 \u0628\u0632\u0646\u060c \u06cc\u0627 \u0628\u0627 \u062f\u06a9\u0645\u0647\u0654 \u06af\u06cc\u062a\u200c\u0647\u0627\u0628 \u0628\u0641\u0631\u0633\u062a.", "err");
       if (gh) gh.style.display = "";
     }).then(function () { busy = false; btn.disabled = false; });
   });
+
+  /* ---------- the leaderboard under the form ---------- */
+  var lb = $("rp-board");
+  if (lb && ACC && window.WFLB) window.WFLB.render(lb, { top: 20 });
 })();
 
 /* Community impact (27 Nov 2026): what the players' reports got fixed. Reads the public ledger
@@ -201,7 +286,7 @@
     npc: "\u0646\u0627\u0645 NPC", quest: "\u06a9\u0648\u0626\u0633\u062a", buff: "\u0628\u0627\u0641 \u0648 \u062f\u06cc\u0628\u0627\u0641", spell: "\u0627\u0633\u067e\u0644 \u0648 \u062d\u0631\u0641\u0647",
     ui: "\u067e\u0646\u062c\u0631\u0647\u200c\u0647\u0627\u06cc \u0628\u0627\u0632\u06cc", sys: "\u067e\u06cc\u0627\u0645 \u0633\u06cc\u0633\u062a\u0645 \u0648 \u0647\u0634\u062f\u0627\u0631", dlg: "\u06af\u0641\u062a\u06af\u0648\u06cc NPC", other: "\u0633\u0627\u06cc\u0631"
   };
-  var wrap = document.querySelector(".ad-wrap");
+  var wrap = document.getElementById("rp-impact") || document.querySelector(".ad-wrap");
   if (!wrap || !window.fetch) return;
 
   function faNum(v) { return String(v).replace(/[0-9]/g, function (d) { return "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9".charAt(+d); }); }
