@@ -306,7 +306,7 @@
       $("st-rank-of").textContent = "\u00a0";
       WFLB.render($("pn-board"), {
         top: 20,
-        bare: true,
+        full: true,
         onData: function (b) {
           var me = b.list.filter(function (u) { return u.username === p.username; })[0];
           if (me) {
