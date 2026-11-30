@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="assets/css/fantasy.css?v=20261025d">
 <link rel="stylesheet" href="assets/css/extra.css?v=20261025d">
 <link rel="stylesheet" href="assets/css/support.css?v=20261031a">
-<link rel="stylesheet" href="assets/css/account.css?v=20261130c">
+<link rel="stylesheet" href="assets/css/account.css?v=20261130e">
 </head>
 <body>
 <div class="bg-layers" aria-hidden="true">
@@ -110,9 +110,9 @@
         </div>
 
         <div class="rp-send">
-          <button type="button" class="btn btn-medallion" id="rp-send">ارسال گزارش</button>
-          <button type="button" class="btn btn-stone" id="rp-copy">کپی متن گزارش</button>
-          <button type="button" class="btn btn-stone" id="rp-gh" style="display:none">ارسال با گیت‌هاب</button>
+          <button type="button" class="ab pri lg" id="rp-send">ارسال گزارش</button>
+          <button type="button" class="ab lg" id="rp-copy">کپی متن گزارش</button>
+          <button type="button" class="ab lg" id="rp-gh" style="display:none">ارسال با گیت‌هاب</button>
           <p class="rp-msg" id="rp-msg" aria-live="polite"></p>
         </div>
         <input type="text" id="rp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -121,9 +121,22 @@
 
     <div id="rp-impact"></div>
 
-    <details class="rp-reply" id="reply">
-      <summary>پاسخ به گزارش «روشن‌نشدن افزونه روی Forever و بسته‌شدن آن روی Retail»<small>تیم wowfarsi</small></summary>
-      <div class="rp-reply-b">
+    <div class="rp-note">
+      <p><b>ارسال چطور انجام می‌شود؟</b> همین «ارسال گزارش» کافی است و گزارش مستقیم از همین صفحه برای ما فرستاده می‌شود. اکانت اختیاری است: بی‌اکانت ناشناس می‌فرستی، با اکانت گزارشت در پنلت ثبت می‌شود و در لیدربرد امتیاز می‌گیری. اگر ارسال نشد، دکمهٔ «ارسال با گیت‌هاب» ظاهر می‌شود که راه دوم است.</p>
+      <p>اسم کاراکترت لازم نیست و افزونه هم اسم بازیکن‌ها را جمع نمی‌کند.</p>
+    </div>
+  </div>
+
+  <aside class="rp-side">
+    <div class="sd ac-surface">
+      <div class="sd-tabs" role="tablist">
+        <button type="button" role="tab" data-sd="lb" aria-selected="true">لیدربرد</button>
+        <button type="button" role="tab" data-sd="reply" aria-selected="false">پاسخ به شما</button>
+      </div>
+      <div class="sd-pane" id="sd-lb" role="tabpanel"><div id="rp-board" data-top="10" data-flat></div></div>
+      <div class="sd-pane sd-reply ac-hide" id="sd-reply" role="tabpanel">
+        <h4>پاسخ به شما</h4>
+        <p class="sd-meta">در پاسخ به گزارش «روشن‌نشدن افزونه روی Forever و بسته‌شدن آن روی Retail»</p>
         <p>سلام و وقت بخیر،</p>
         <p>از اینکه افزونه را نصب کردید و برای ما گزارش فرستادید، صمیمانه سپاسگزاریم. متأسفیم که با مشکل روبه‌رو شدید و بابت دیرکرد در پاسخ‌گویی از شما پوزش می‌خواهیم.</p>
         <p>فعلاً تمام تمرکز ما روی نسخهٔ <b>Forever</b> است. نسخهٔ Retail فقط یک نسخهٔ آزمایشی بود و در حال حاضر پشتیبانی نمی‌شود. به همین دلیل ممکن است پنجره‌اش بسته شود یا به‌جای متن فارسی، مربع نشان دهد. لطفاً فعلاً آن را کنار بگذارید.</p>
@@ -136,15 +149,8 @@
         <p>اگر باز هم روشن نشد، لطفاً از همین صفحه یک گزارش دیگر بفرستید و شمارهٔ نسخهٔ بازی را بنویسید و یک عکس از فهرست افزونه‌ها بگذارید تا سریع بررسی کنیم.</p>
         <p>با احترام و سپاس<br>تیم wowfarsi</p>
       </div>
-    </details>
-
-    <div class="rp-note">
-      <p><b>ارسال چطور انجام می‌شود؟</b> همین «ارسال گزارش» کافی است و گزارش مستقیم از همین صفحه برای ما فرستاده می‌شود. اکانت اختیاری است: بی‌اکانت ناشناس می‌فرستی، با اکانت گزارشت در پنلت ثبت می‌شود و در لیدربرد امتیاز می‌گیری. اگر ارسال نشد، دکمهٔ «ارسال با گیت‌هاب» ظاهر می‌شود که راه دوم است.</p>
-      <p>اسم کاراکترت لازم نیست و افزونه هم اسم بازیکن‌ها را جمع نمی‌کند.</p>
     </div>
-  </div>
-
-  <aside class="rp-side" id="rp-board" data-top="10" aria-label="لیدربرد"></aside>
+  </aside>
   </div>
 </section>
 </main>
@@ -173,8 +179,24 @@
 <script src="assets/js/support.js?v=20261031a"></script>
 <script src="assets/js/nav-menu.js?v=20261115b"></script>
 <script src="assets/js/wf-account.js?v=20261130c"></script>
-<script src="assets/js/leaderboard.js?v=20261130c"></script>
+<script src="assets/js/leaderboard.js?v=20261130d"></script>
 <script src="assets/js/report.js?v=20261130a"></script>
+<script>
+/* side column tabs: leaderboard / answer to you (leaderboard tab hidden when accounts are off) */
+(function () {
+  var bs = document.querySelectorAll("[data-sd]");
+  function pick(n) {
+    Array.prototype.forEach.call(bs, function (b) {
+      var on = b.getAttribute("data-sd") === n;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      document.getElementById("sd-" + b.getAttribute("data-sd")).classList.toggle("ac-hide", !on);
+    });
+  }
+  Array.prototype.forEach.call(bs, function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-sd")); }); });
+  if (!(window.WFACC && window.WFACC.on)) { bs[0].hidden = true; pick("reply"); }
+  else if (location.hash === "#reply") pick("reply");
+})();
+</script>
 <script>
 /* show the chosen file name in the picker */
 (function () {
