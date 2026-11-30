@@ -1,12 +1,13 @@
-/* wowfarsi account page (account.html): sign in, sign up and the player's panel
-   (profile, rank, own reports with their result, settings). Needs wf-account.js + leaderboard.js. */
+/* wowfarsi account page v2 (account.html): sign in / sign up box and the player's panel
+   (overview, my reports, leaderboard, settings; #reports #board #settings open a section).
+   Needs wf-account.js + leaderboard.js. */
 (function () {
   "use strict";
   var A = window.WFACC;
   var $ = function (id) { return document.getElementById(id); };
   if (!A) return;
   var el = A.el, faNum = A.faNum;
-  var KIND = { bug: "باگ / مشکل", wrong: "ترجمهٔ غلط", missing: "متن انگلیسی مانده", idea: "پیشنهاد", other: "سایر" };
+  var KIND = { bug: "باگ", wrong: "ترجمهٔ غلط", missing: "انگلیسی مانده", idea: "پیشنهاد", other: "سایر" };
 
   function msg(id, text, cls) {
     var m = $(id);
@@ -21,6 +22,7 @@
     else if (btn.dataset.t) { btn.textContent = btn.dataset.t; }
   }
   function show(id, on) { var e = $(id); if (e) e.classList.toggle("ac-hide", !on); }
+  function each(sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); }
 
   if (!A.on) {
     show("ac-off", true);
@@ -28,13 +30,14 @@
   }
 
   /* ------------------------------------------------------------ password helpers */
-  Array.prototype.forEach.call(document.querySelectorAll("[data-eye]"), function (b) {
+  each("[data-eye]", function (b) {
     b.addEventListener("click", function () {
       var i = $(b.getAttribute("data-eye"));
       if (!i) return;
       var on = i.type === "password";
       i.type = on ? "text" : "password";
-      b.textContent = on ? "پنهان" : "نمایش";
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-label", on ? "پنهان کردن رمز" : "نمایش رمز");
     });
   });
   function strength(p) {
@@ -44,58 +47,77 @@
     if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
     if (/\d/.test(p)) s++;
     if (/[^A-Za-z0-9]/.test(p)) s++;
+    if (p.length < 8) s = 0;
     return Math.min(4, s);
   }
-  function meter(input, bar) {
+  var METER_C = ["#ff6b5e", "#ff9f43", "#ffd24a", "#9fe39f", "#4cd964"];
+  var METER_T = ["کوتاه است", "ضعیف", "متوسط", "خوب", "قوی"];
+  function meterReset(bar, label) {
+    if (bar) bar.style.width = "0";
+    if (label) label.textContent = "دست‌کم ۸ نویسه";
+  }
+  function meter(input, bar, label) {
     if (!input || !bar) return;
     input.addEventListener("input", function () {
-      var s = strength(input.value), c = ["#ff6b5e", "#ff9f43", "#ffd24a", "#9fe39f", "#4cd964"][s];
-      bar.style.width = (input.value ? 20 + s * 20 : 0) + "%";
-      bar.style.background = c;
+      var v = input.value, s = strength(v);
+      if (!v) { meterReset(bar, label); return; }
+      bar.style.width = (v.length < 8 ? 12 : 25 + s * 18.75) + "%";
+      bar.style.background = METER_C[s];
+      if (label) label.textContent = METER_T[s];
     });
   }
-  meter($("su-pass"), $("su-meter"));
-  meter($("pw-new"), $("pw-meter"));
+  meter($("su-pass"), $("su-meter"), $("su-meter-t"));
+  meter($("pw-new"), $("pw-meter"), $("pw-meter-t"));
 
-  /* ------------------------------------------------------------ tabs */
+  /* ------------------------------------------------------------ sign in / sign up tabs */
+  var TXT = {
+    "in": ["ورود به حساب", "گزارش‌هایت را دنبال کن و جایت را در لیدربرد ببین."],
+    up: ["ساخت حساب تازه", "فقط یک نام کاربری و یک رمز. ایمیل نمی‌خواهیم."]
+  };
   function tab(name) {
     ["in", "up"].forEach(function (t) {
       var b = $("tab-" + t);
       if (b) b.setAttribute("aria-selected", t === name ? "true" : "false");
       show("pane-" + t, t === name);
     });
+    $("ac-title").textContent = TXT[name][0];
+    $("ac-sub").textContent = TXT[name][1];
     msg("in-msg", "");
     msg("up-msg", "");
   }
-  $("tab-in").addEventListener("click", function () { tab("in"); });
-  $("tab-up").addEventListener("click", function () { tab("up"); });
+  $("tab-in").addEventListener("click", function () { tab("in"); $("in-user").focus(); });
+  $("tab-up").addEventListener("click", function () { tab("up"); $("su-user").focus(); });
   if (/[?&#]signup\b/.test(location.search + location.hash)) tab("up");
 
-  /* the username field: lower-case, live check */
-  var suUser = $("su-user"), takenT = null;
+  /* username: lower-case, live check */
+  var suUser = $("su-user"), takenT = null, userHint = $("su-user-msg").textContent;
+  function hint(text, cls) {
+    var h = $("su-user-msg");
+    h.textContent = text;
+    h.className = "ac-hint" + (cls ? " " + cls : "");
+  }
   suUser.addEventListener("input", function () {
     var v = suUser.value.toLowerCase().replace(/\s+/g, "");
     if (v !== suUser.value) suUser.value = v;
     clearTimeout(takenT);
     suUser.classList.remove("bad");
-    msg("su-user-msg", "");
-    if (!v) return;
+    if (!v) { hint(userHint); return; }
     if (!A.validUser(v)) {
       suUser.classList.add("bad");
-      msg("su-user-msg", A.ERR.badUser, "err");
+      hint(A.ERR.badUser, "err");
       return;
     }
+    hint("در حال بررسی…");
     takenT = setTimeout(function () {
       A.usernameTaken(v).then(function (t) {
         if (suUser.value !== v) return;
-        if (t === true) { suUser.classList.add("bad"); msg("su-user-msg", A.ERR.taken, "err"); }
-        else msg("su-user-msg", "✓ آزاد است", "ok");
-      }, function () { /* checked again on submit */ });
+        if (t === true) { suUser.classList.add("bad"); hint(A.ERR.taken, "err"); }
+        else hint("✓ این نام آزاد است", "ok");
+      }, function () { if (suUser.value === v) hint(userHint); });
     }, 450);
   });
 
-  /* ------------------------------------------------------------ sign in / up */
-  $("in-form").addEventListener("submit", function (e) {
+  $("pane-in").addEventListener("submit", function (e) {
     e.preventDefault();
     var btn = $("in-go");
     if (btn.disabled) return;
@@ -111,7 +133,7 @@
     }).then(function () { busy(btn, false); });
   });
 
-  $("up-form").addEventListener("submit", function (e) {
+  $("pane-up").addEventListener("submit", function (e) {
     e.preventDefault();
     var btn = $("up-go");
     if (btn.disabled) return;
@@ -125,6 +147,7 @@
     A.signUp(u, p, d, $("su-board").checked).then(function () {
       $("su-pass").value = "";
       $("su-pass2").value = "";
+      meterReset($("su-meter"), $("su-meter-t"));
       next();
     }, function (err) {
       msg("up-msg", err.message, "err");
@@ -139,8 +162,88 @@
     paint();
   }
 
+  /* ------------------------------------------------------------ panel sections */
+  var PANES = { home: "", reps: "reports", board: "board", set: "settings" };
+  function paneFromHash() {
+    var h = location.hash.replace("#", "");
+    for (var k in PANES) if (PANES[k] && PANES[k] === h) return k;
+    return "home";
+  }
+  function go(name, push) {
+    if (!PANES.hasOwnProperty(name)) name = "home";
+    each(".pn-nav [data-go]", function (b) { b.setAttribute("aria-selected", b.getAttribute("data-go") === name ? "true" : "false"); });
+    Object.keys(PANES).forEach(function (k) { show("pv-" + k, k === name); });
+    if (push !== false && window.history && history.replaceState) {
+      history.replaceState(null, "", location.pathname + location.search + (PANES[name] ? "#" + PANES[name] : ""));
+    }
+    if (push !== false) {
+      var p = $("ac-panel");
+      if (p && p.getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+  each("[data-go]", function (b) {
+    b.addEventListener("click", function () { go(b.getAttribute("data-go")); });
+  });
+  window.addEventListener("hashchange", function () { go(paneFromHash(), false); });
+
+  /* report filter */
+  var filter = "all", rows = [];
+  each(".pn-filter [data-f]", function (b) {
+    b.addEventListener("click", function () {
+      filter = b.getAttribute("data-f");
+      each(".pn-filter [data-f]", function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      drawReps();
+    });
+  });
+
+  function repItem(x) {
+    var r = x.r, st = x.st, it = el("div", "rpi");
+    it.appendChild(el("div", "rpi-s", r.summary || "(بدون توضیح)"));
+    var m = el("div", "rpi-m");
+    var k = KIND[r.kind] ? r.kind : "other";
+    m.appendChild(el("span", "rpi-k k-" + k, KIND[k]));
+    m.appendChild(el("span", "", A.jdate(r.created_at)));
+    if (r.build) m.appendChild(el("span", "ltr", r.build));
+    m.appendChild(el("span", "ltr", "#" + r.id));
+    it.appendChild(m);
+    var sc = el("div", "rpi-st");
+    sc.appendChild(el("span", "ac-pill " + st.kind,
+      st.kind === "fixed" ? faNum(st.n) + " خط درست شد" :
+      st.kind === "seen" ? "بررسی شد" : "در صف بررسی"));
+    it.appendChild(sc);
+    return it;
+  }
+  function emptyReps(box, text) {
+    var e = el("p", "ac-empty", text + " ");
+    var a = el("a", "ac-link", "ارسال گزارش");
+    a.href = A.base + "report.html";
+    e.appendChild(a);
+    box.appendChild(e);
+  }
+  function drawReps() {
+    var box = $("pn-reps");
+    box.textContent = "";
+    var list = rows.filter(function (x) { return filter === "all" || x.st.kind === filter; });
+    if (!rows.length) { emptyReps(box, "هنوز با این اکانت گزارشی نفرستاده‌ای."); return; }
+    if (!list.length) { box.appendChild(el("p", "ac-empty", "گزارشی با این وضعیت نداری.")); return; }
+    list.forEach(function (x) { box.appendChild(repItem(x)); });
+  }
+  function drawRecent() {
+    var box = $("pn-recent");
+    box.textContent = "";
+    if (!rows.length) { emptyReps(box, "هنوز با این اکانت گزارشی نفرستاده‌ای."); return; }
+    rows.slice(0, 4).forEach(function (x) { box.appendChild(repItem(x)); });
+  }
+
   /* ------------------------------------------------------------ the panel */
   var loaded = null;
+
+  function who(name, username) {
+    $("pn-name").textContent = name || username;
+    $("pn-user").textContent = "@" + username;
+    $("pn-av").textContent = A.initial(name || username);
+    $("pn-hello").textContent = "سلام، " + (name || username);
+  }
 
   function paint() {
     var s = A.session();
@@ -150,77 +253,67 @@
     if (loaded === s.uid) return;
     loaded = s.uid;
     msg("pn-msg", "");
-    $("pn-name").textContent = s.name || s.username;
-    $("pn-user").textContent = "@" + s.username;
-    $("pn-av").textContent = A.initial(s.name || s.username);
+    who(s.name, s.username);
+    go(paneFromHash(), false);
 
     Promise.all([A.profile(), A.myReports(), A.credits()]).then(function (res) {
       var p = res[0], reps = res[1] || [], by = res[2] || {};
-      $("pn-name").textContent = p.display_name;
-      $("pn-av").textContent = A.initial(p.display_name);
+      who(p.display_name, p.username);
       $("pn-join").textContent = "عضو از " + A.jdate(p.created_at);
       $("set-name").value = p.display_name;
       $("set-board").checked = !!p.show_on_board;
 
-      var fixes = 0, helped = 0;
-      var rows = reps.map(function (r) {
+      var fixes = 0, helped = 0, cnt = { all: 0, fixed: 0, seen: 0, wait: 0 };
+      rows = reps.map(function (r) {
         var st = A.state(r, by);
         if (st.kind === "fixed") { fixes += st.n; helped += 1; }
+        cnt.all += 1;
+        cnt[st.kind] += 1;
         return { r: r, st: st };
       });
+      Object.keys(cnt).forEach(function (k) { $("f-" + k).textContent = faNum(cnt[k]); });
+      $("nav-reps").textContent = reps.length ? faNum(reps.length) : "";
       $("st-sent").textContent = faNum(reps.length);
+      $("st-wait").textContent = cnt.wait ? faNum(cnt.wait) + " در صف بررسی" : (reps.length ? "همه بررسی شده" : "\u00a0");
       $("st-help").textContent = faNum(helped);
+      $("st-help-of").textContent = reps.length ? faNum(Math.round(100 * helped / reps.length)) + "٪ از گزارش‌ها" : "\u00a0";
       $("st-fix").textContent = faNum(fixes);
-      $("st-rate").textContent = reps.length ? faNum(Math.round(100 * helped / reps.length)) + "٪" : "–";
 
       var t = A.tier(fixes), nx = A.nextTier(fixes);
-      var tierEl = $("pn-tier");
-      tierEl.textContent = t.name;
-      tierEl.style.color = t.color;
+      [$("pn-tier"), $("lv-cur")].forEach(function (e) { e.textContent = t.name; e.style.color = t.color; });
       $("pn-av").style.setProperty("--tier", t.color);
       if (nx) {
-        var prev = t.min, pct = Math.max(3, Math.round(100 * (fixes - prev) / (nx.min - prev)));
-        $("pn-next-t").textContent = faNum(nx.min - fixes) + " اصلاح دیگر تا " + nx.name;
-        $("pn-next-bar").style.width = pct + "%";
-        show("pn-next", true);
+        var pct = Math.max(3, Math.round(100 * (fixes - t.min) / (nx.min - t.min)));
+        $("lv-next").textContent = nx.name;
+        $("lv-next").style.color = nx.color;
+        $("lv-next").classList.remove("ac-hide");
+        $("lv-arrow").classList.remove("ac-hide");
+        $("lv-bar").style.width = pct + "%";
+        $("lv-text").textContent = fixes
+          ? faNum(nx.min - fixes) + " خط دیگر تا " + nx.name + "."
+          : "با اولین گزارشی که یک خط را درست کند Common می‌شوی و به لیدربرد می‌آیی.";
       } else {
-        show("pn-next", false);
+        $("lv-next").classList.add("ac-hide");
+        $("lv-arrow").classList.add("ac-hide");
+        $("lv-bar").style.width = "100%";
+        $("lv-text").textContent = "به بالاترین سطح رسیده‌ای. دمت گرم!";
       }
 
-      var list = $("pn-reps");
-      list.textContent = "";
-      if (!rows.length) {
-        var e = el("p", "ac-empty", "هنوز گزارشی با این اکانت نفرستاده‌ای. ");
-        var a = el("a", "", "اولین گزارشت را بفرست");
-        a.href = A.base + "report.html";
-        e.appendChild(a);
-        list.appendChild(e);
-      }
-      rows.forEach(function (x) {
-        var r = x.r, st = x.st, card = el("div", "ac-rep");
-        card.appendChild(el("span", "ac-rk", KIND[r.kind] || KIND.other));
-        card.appendChild(el("span", "ac-rs", r.summary || "(بدون توضیح)"));
-        card.appendChild(el("span", "ac-rm", A.jdate(r.created_at) + (r.build ? " · " + r.build : "") + " · " + r.id));
-        var pill = el("span", "ac-pill " + st.kind,
-          st.kind === "fixed" ? "✓ " + faNum(st.n) + " خط درست شد" :
-          st.kind === "seen" ? "بررسی شد" : "در صف بررسی");
-        var sc = el("span", "ac-st");
-        sc.appendChild(pill);
-        card.appendChild(sc);
-        list.appendChild(card);
-      });
+      drawRecent();
+      drawReps();
 
-      $("pn-rank").textContent = "–";
-      $("pn-rank-of").textContent = "";
+      $("st-rank").textContent = "–";
+      $("st-rank-of").textContent = "\u00a0";
       WFLB.render($("pn-board"), {
-        top: 10,
+        top: 20,
+        bare: true,
         onData: function (b) {
           var me = b.list.filter(function (u) { return u.username === p.username; })[0];
           if (me) {
-            $("pn-rank").textContent = "#" + faNum(me.rank);
-            $("pn-rank-of").textContent = "از " + faNum(b.list.length) + " بازیکن";
+            $("st-rank").textContent = "#" + faNum(me.rank);
+            $("st-rank-of").textContent = "از " + faNum(b.list.length) + " بازیکن";
           } else {
-            $("pn-rank-of").textContent = p.show_on_board ? "بعد از اولین اصلاح" : "در لیدربرد پنهانی";
+            $("st-rank-of").textContent = p.show_on_board ? "بعد از اولین اصلاح" : "در لیدربرد پنهانی";
           }
         }
       });
@@ -237,11 +330,11 @@
     var btn = $("set-go");
     if (btn.disabled) return;
     busy(btn, true);
-    A.updateProfile({ display_name: $("set-name").value, show_on_board: $("set-board").checked }).then(function (p) {
-      msg("set-msg", "✓ ذخیره شد.", "ok");
-      if (p) { $("pn-name").textContent = p.display_name; $("pn-av").textContent = A.initial(p.display_name); }
+    msg("set-msg", "");
+    A.updateProfile({ display_name: $("set-name").value, show_on_board: $("set-board").checked }).then(function () {
       loaded = null;
       paint();
+      msg("set-msg", "✓ ذخیره شد.", "ok");
     }, function (err) { msg("set-msg", err.message, "err"); }).then(function () { busy(btn, false); });
   });
 
@@ -255,15 +348,20 @@
     if (n1 !== n2) { msg("pw-msg", "رمز تازه و تکرارش یکی نیستند.", "err"); return; }
     if (n1 === cur) { msg("pw-msg", "رمز تازه با رمز فعلی یکی است.", "err"); return; }
     busy(btn, true);
+    msg("pw-msg", "");
     A.changePassword(cur, n1).then(function () {
       ["pw-cur", "pw-new", "pw-new2"].forEach(function (id) { $(id).value = ""; });
-      $("pw-meter").style.width = "0";
+      meterReset($("pw-meter"), $("pw-meter-t"));
       msg("pw-msg", "✓ رمز عوض شد.", "ok");
     }, function (err) { msg("pw-msg", err.message, "err"); }).then(function () { busy(btn, false); });
   });
 
   $("out-go").addEventListener("click", function () {
-    A.signOut().then(function () { tab("in"); paint(); });
+    A.signOut().then(function () {
+      if (history.replaceState) history.replaceState(null, "", location.pathname);
+      tab("in");
+      paint();
+    });
   });
 
   $("del-go").addEventListener("click", function () {
@@ -277,9 +375,11 @@
     busy(btn, true);
     A.deleteMe().then(function () {
       msg("del-msg", "");
+      $("del-confirm").value = "";
+      if (history.replaceState) history.replaceState(null, "", location.pathname);
       tab("up");
       paint();
-      msg("up-msg", "اکانتت و همهٔ گزارش‌های ثبت‌شده‌اش پاک شد.", "ok");
+      msg("up-msg", "حسابت و فهرست گزارش‌هایش پاک شد.", "ok");
     }, function (err) { msg("del-msg", err.message, "err"); }).then(function () { busy(btn, false); });
   });
 
