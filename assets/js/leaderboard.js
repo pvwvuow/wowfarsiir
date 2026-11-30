@@ -33,11 +33,14 @@
     box.appendChild(card);
 
     var me = A.session() && A.session().username;
+    /* the anonymous entry (all anonymous reports summed) has no @name */
+    function handle(u) { return u.anon ? "\u0647\u0645\u0647\u0654 \u06af\u0632\u0627\u0631\u0634\u200c\u0647\u0627\u06cc \u0628\u06cc\u200c\u0646\u0627\u0645" : "@" + u.username; }
+    function people(list) { return list.filter(function (u) { return !u.anon; }).length; }
 
     /* ---------- the slim list (report page) ---------- */
     function row(u) {
       var li = el("li", "lb-row" + (u.rank <= 3 ? " r" + u.rank : "") + (u.username === me ? " me" : ""));
-      li.title = "@" + u.username + " · " + faNum(u.helped) + " گزارش مفید از " + faNum(u.sent);
+      li.title = handle(u) + " · " + faNum(u.helped) + " گزارش مفید از " + faNum(u.sent);
       li.appendChild(el("span", "lb-pos", faNum(u.rank)));
       var nm = el("span", "lb-nm");
       nm.appendChild(el("b", "", u.name));
@@ -53,7 +56,7 @@
     }
     function foot(list, total) {
       var f = el("div", "lb-foot");
-      if (list.length) f.appendChild(el("span", "", faNum(list.length) + " بازیکن، " + faNum(total) + " خط درست‌شده"));
+      if (list.length) f.appendChild(el("span", "", faNum(people(list)) + " بازیکن، " + faNum(total) + " خط درست‌شده"));
       var a;
       if (!A.session()) {
         f.appendChild(el("span", "", "با اکانت گزارش بفرست تا اسمت این‌جا بیاید."));
@@ -91,7 +94,7 @@
       if (u) t.style.color = u.tier.color;
       s.appendChild(t);
       s.appendChild(el("em", "", u ? faNum(u.fixes) + " خط" : "–"));
-      if (u) s.title = "@" + u.username;
+      if (u) s.title = handle(u);
       return s;
     }
     function trow(u) {
@@ -99,7 +102,7 @@
       tr.appendChild(el("td", "r", faNum(u.rank)));
       var nm = el("td", "nm");
       nm.appendChild(el("b", "", u.name));
-      nm.appendChild(el("small", "", "@" + u.username));
+      nm.appendChild(el("small", "", handle(u)));
       tr.appendChild(nm);
       var t = el("td", "n hide"), ts = el("span", "t", u.tier.name);
       ts.style.color = u.tier.color;
@@ -115,7 +118,7 @@
       var wrap = el("div", "lbf");
       var mine = me ? list.filter(function (u) { return u.username === me; })[0] : null;
       var sum = el("div", "lbf-sum");
-      [["بازیکن در جدول", faNum(list.length)], ["خط درست‌شده", faNum(total)], ["رتبهٔ تو", mine ? "#" + faNum(mine.rank) : "–"]].forEach(function (x) {
+      [["بازیکن در جدول", faNum(people(list))], ["خط درست‌شده", faNum(total)], ["رتبهٔ تو", mine ? "#" + faNum(mine.rank) : "–"]].forEach(function (x) {
         var c = el("div");
         c.appendChild(el("span", "", x[0]));
         c.appendChild(el("b", "", x[1]));
