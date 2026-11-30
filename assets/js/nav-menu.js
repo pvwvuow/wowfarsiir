@@ -100,6 +100,14 @@
     clsLoader.src = BASE + "assets/js/clsnames.js";
     document.head.appendChild(clsLoader);
   }
+  /* 30 Nov 2026 (accounts): wf-account.js puts the sign-in / panel link into the header of every
+     page. Pages that use the account themselves (report, account) include it before their own
+     script; a second copy returns at once (window.WFACC is already there). */
+  if (!document.querySelector('script[src*="wf-account.js"]')) {
+    var accLoader = document.createElement("script");
+    accLoader.src = BASE + "assets/js/wf-account.js?v=20261130a";
+    document.head.appendChild(accLoader);
+  }
 
   var nav = document.querySelector(".nav-links");
   var header = document.querySelector("header.nav");
