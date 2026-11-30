@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>پنل کاربری — wowfarsi</title>
+<title>حساب کاربری · wowfarsi</title>
 <meta name="description" content="ورود و ثبت‌نام در wowfarsi: گزارش‌هایت را دنبال کن، ببین چند خط با گزارش تو درست شده و جایت را در لیدربرد ببین.">
 <meta name="robots" content="noindex,follow">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -13,8 +13,7 @@
 <link rel="stylesheet" href="assets/css/fantasy.css?v=20261025d">
 <link rel="stylesheet" href="assets/css/extra.css?v=20261025d">
 <link rel="stylesheet" href="assets/css/support.css?v=20261031a">
-<link rel="stylesheet" href="assets/css/addon.css?v=20261027a">
-<link rel="stylesheet" href="assets/css/account.css?v=20261130a">
+<link rel="stylesheet" href="assets/css/account.css?v=20261130b">
 </head>
 <body>
 <div class="bg-layers" aria-hidden="true">
@@ -26,7 +25,7 @@
 
 <header class="nav">
   <div class="nav-in">
-    <a href="index.html" class="nav-brand" aria-label="wowfarsi — خانه">
+    <a href="index.html" class="nav-brand" aria-label="wowfarsi، خانه">
       <span class="brand-logo"><img src="assets/img/logo.webp" alt="لوگوی wowfarsi"></span>
       <b class="font-cinzel" dir="ltr">wowfarsi</b>
     </a>
@@ -42,180 +41,227 @@
   <div class="nav-rule"></div>
 </header>
 
-<main>
-<section class="section" style="padding-top:7.5rem" id="account">
-  <div class="bg-scrim" aria-hidden="true"></div>
-  <div class="sect-head reveal">
-    <div class="sect-head-row"><span class="wf-sect-line"></span><span class="wf-sect-dot"></span><h2>پنل کاربری</h2><span class="wf-sect-dot"></span><span class="wf-sect-line"></span></div>
-    <p class="sect-en font-cinzel" dir="ltr">wowfarsi · Account</p>
+<main class="ac-page" id="account">
+
+  <!-- the account part is not switched on -->
+  <div class="ac-auth ac-hide" id="ac-off">
+    <div class="ac-surface ac-box">
+      <div class="ac-brand">
+        <img src="assets/img/logo.webp" alt="">
+        <h1>به‌زودی</h1>
+        <p>بخش حساب کاربری هنوز روشن نیست. گزارش‌ها را مثل همیشه از <a class="ac-link" href="report.html">صفحهٔ گزارش</a> بفرست.</p>
+      </div>
+    </div>
   </div>
 
-  <div class="ac-wrap">
+  <!-- ============ signed out: sign in / sign up ============ -->
+  <div class="ac-auth ac-hide" id="ac-guest">
+    <div class="ac-surface ac-box">
+      <div class="ac-brand">
+        <img src="assets/img/logo.webp" alt="">
+        <h1 id="ac-title">ورود به حساب</h1>
+        <p id="ac-sub">گزارش‌هایت را دنبال کن و جایت را در لیدربرد ببین.</p>
+      </div>
 
-    <!-- the account part is not switched on yet -->
-    <div class="ad-card ac-hide" id="ac-off">
-      <h3 class="ac-h">به‌زودی</h3>
-      <p class="ac-sub">ثبت‌نام و پنل کاربری به‌زودی روشن می‌شود. تا آن موقع گزارش‌ها را مثل همیشه از <a href="report.html">صفحهٔ گزارش</a> بفرست.</p>
+      <div class="ac-seg" role="tablist" aria-label="ورود یا ثبت‌نام">
+        <button type="button" id="tab-in" role="tab" aria-selected="true" aria-controls="pane-in">ورود</button>
+        <button type="button" id="tab-up" role="tab" aria-selected="false" aria-controls="pane-up">ثبت‌نام</button>
+      </div>
+
+      <!-- sign in -->
+      <form class="ac-form" id="pane-in" novalidate>
+        <div class="ac-field">
+          <label class="ac-label" for="in-user">نام کاربری</label>
+          <input class="ac-in ltr" id="in-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" required>
+        </div>
+        <div class="ac-field">
+          <label class="ac-label" for="in-pass">رمز عبور</label>
+          <div class="ac-pw">
+            <input class="ac-in ltr" id="in-pass" type="password" autocomplete="current-password" maxlength="72" required>
+            <button type="button" class="ac-eye" data-eye="in-pass" aria-label="نمایش رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <p class="ac-msg" id="in-msg" aria-live="polite"></p>
+        <button type="submit" class="ac-btn block" id="in-go">ورود</button>
+        <details class="ac-more">
+          <summary>رمزت را فراموش کرده‌ای؟</summary>
+          <p>از <a class="ac-link" href="report.html">صفحهٔ گزارش</a> یک گزارش ناشناس بفرست و نام کاربری‌ات را بنویس تا رمزت را باز کنیم.</p>
+        </details>
+      </form>
+
+      <!-- sign up -->
+      <form class="ac-form ac-hide" id="pane-up" novalidate>
+        <div class="ac-field">
+          <label class="ac-label" for="su-user">نام کاربری</label>
+          <input class="ac-in ltr" id="su-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="arthas_fa" required>
+          <p class="ac-hint" id="su-user-msg" aria-live="polite">حروف انگلیسی کوچک، عدد و _ (۳ تا ۲۰). بعداً عوض نمی‌شود.</p>
+        </div>
+        <div class="ac-field">
+          <label class="ac-label" for="su-name">نام نمایشی <span class="ac-opt">اختیاری</span></label>
+          <input class="ac-in" id="su-name" maxlength="32" placeholder="اسمی که در لیدربرد دیده می‌شود">
+        </div>
+        <div class="ac-field">
+          <label class="ac-label" for="su-pass">رمز عبور</label>
+          <div class="ac-pw">
+            <input class="ac-in ltr" id="su-pass" type="password" autocomplete="new-password" maxlength="72" required>
+            <button type="button" class="ac-eye" data-eye="su-pass" aria-label="نمایش رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="ac-meter"><div class="ac-meter-bar"><i id="su-meter"></i></div><span id="su-meter-t">دست‌کم ۸ نویسه</span></div>
+        </div>
+        <div class="ac-field">
+          <label class="ac-label" for="su-pass2">تکرار رمز</label>
+          <input class="ac-in ltr" id="su-pass2" type="password" autocomplete="new-password" maxlength="72" required>
+        </div>
+        <div class="ac-checks">
+          <label class="ac-check"><input type="checkbox" id="su-board" checked><span>اسمم در لیدربرد دیده شود</span></label>
+          <label class="ac-check"><input type="checkbox" id="su-rules"><span>قوانین را قبول دارم</span></label>
+          <details class="ac-more">
+            <summary>قوانین چیست؟</summary>
+            <p>یک اکانت برای هر نفر. گزارش ساختگی یا تکراری برای امتیاز نفرست. اسم نمایشی توهین‌آمیز نگذار. اکانتی که این‌ها را رعایت نکند از لیدربرد برداشته می‌شود.</p>
+          </details>
+        </div>
+        <p class="ac-msg" id="up-msg" aria-live="polite"></p>
+        <button type="submit" class="ac-btn block" id="up-go">ساخت حساب</button>
+      </form>
     </div>
+    <p class="ac-trust"><span>بدون ایمیل و شماره</span><span>رمز رمزنگاری‌شده</span><span>گزارش ناشناس هم کار می‌کند</span></p>
+  </div>
 
-    <!-- signed out: sign in / sign up -->
-    <div class="ad-card ac-card ac-hide" id="ac-guest">
-      <div class="ac-tabs" role="tablist">
-        <button type="button" class="ac-tab" id="tab-in" role="tab" aria-selected="true">ورود</button>
-        <button type="button" class="ac-tab" id="tab-up" role="tab" aria-selected="false">ساخت اکانت</button>
+  <!-- ============ signed in: the panel ============ -->
+  <div class="pn ac-hide" id="ac-panel">
+
+    <aside class="pn-side ac-surface">
+      <div class="pn-me">
+        <div class="pn-av" id="pn-av">?</div>
+        <div class="pn-id">
+          <b class="pn-name" id="pn-name"></b>
+          <span class="pn-user" id="pn-user"></span>
+          <span class="ac-tier" id="pn-tier">Poor</span>
+        </div>
       </div>
+      <nav class="pn-nav" aria-label="بخش‌های پنل">
+        <button type="button" data-go="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>نمای کلی</span></button>
+        <button type="button" data-go="reps" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>گزارش‌های من</span><em class="pn-count" id="nav-reps"></em></button>
+        <button type="button" data-go="board" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>لیدربرد</span></button>
+        <button type="button" data-go="set" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="18" r="2.2"/></svg><span>تنظیمات</span></button>
+      </nav>
+      <button type="button" class="pn-out" id="out-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 8l4 4-4 4M19 12H9"/></svg><span>خروج</span></button>
+    </aside>
 
-      <div id="pane-in">
-        <h3 class="ac-h">خوش برگشتی</h3>
-        <p class="ac-sub">وارد شو تا گزارش‌هایت به اسم خودت ثبت شود و جایت را در لیدربرد ببینی.</p>
-        <form class="ac-form" id="in-form" novalidate>
-          <div class="ac-field">
-            <label class="ac-label" for="in-user">نام کاربری</label>
-            <input class="ac-in ltr" id="in-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" required>
+    <div class="pn-main">
+      <p class="ac-msg" id="pn-msg" aria-live="polite"></p>
+
+      <!-- overview -->
+      <section class="pn-pane" id="pv-home">
+        <div class="pn-top">
+          <div><h2 id="pn-hello">سلام</h2><p id="pn-join"></p></div>
+          <a class="ac-btn" href="report.html">ارسال گزارش تازه</a>
+        </div>
+        <div class="pn-stats">
+          <div class="pn-stat ac-surface"><span>رتبه در لیدربرد</span><b id="st-rank">–</b><small id="st-rank-of">&nbsp;</small></div>
+          <div class="pn-stat ac-surface"><span>خط درست‌شده</span><b id="st-fix">–</b><small>امتیاز لیدربرد</small></div>
+          <div class="pn-stat ac-surface"><span>گزارش مفید</span><b id="st-help">–</b><small id="st-help-of">&nbsp;</small></div>
+          <div class="pn-stat ac-surface"><span>گزارش ارسالی</span><b id="st-sent">–</b><small id="st-wait">&nbsp;</small></div>
+        </div>
+        <div class="pn-card ac-surface">
+          <div class="pn-card-h"><h3>سطح من</h3><span class="pn-lvl"><span class="ac-tier" id="lv-cur">Poor</span><span class="pn-arrow" id="lv-arrow">←</span><span class="ac-tier" id="lv-next">Common</span></span></div>
+          <div class="ac-bar"><i id="lv-bar"></i></div>
+          <p class="pn-note" id="lv-text"></p>
+        </div>
+        <div class="pn-card ac-surface">
+          <div class="pn-card-h"><h3>آخرین گزارش‌ها</h3><button type="button" class="ac-link" data-go="reps">همه</button></div>
+          <div class="rpl" id="pn-recent"><p class="ac-empty">در حال بارگذاری…</p></div>
+        </div>
+      </section>
+
+      <!-- my reports -->
+      <section class="pn-pane ac-hide" id="pv-reps">
+        <div class="pn-top">
+          <div><h2>گزارش‌های من</h2><p>بعد از هر نسخهٔ تازهٔ افزونه وضعیتشان به‌روز می‌شود.</p></div>
+          <a class="ac-btn" href="report.html">ارسال گزارش تازه</a>
+        </div>
+        <div class="pn-card ac-surface">
+          <div class="pn-filter" role="tablist" aria-label="فیلتر گزارش‌ها">
+            <button type="button" data-f="all" aria-selected="true">همه <em id="f-all">۰</em></button>
+            <button type="button" data-f="fixed" aria-selected="false">درست شد <em id="f-fixed">۰</em></button>
+            <button type="button" data-f="seen" aria-selected="false">بررسی شد <em id="f-seen">۰</em></button>
+            <button type="button" data-f="wait" aria-selected="false">در صف <em id="f-wait">۰</em></button>
           </div>
-          <div class="ac-field">
-            <label class="ac-label" for="in-pass">رمز</label>
-            <div class="ac-pw">
-              <input class="ac-in ltr" id="in-pass" type="password" autocomplete="current-password" maxlength="72" required>
-              <button type="button" class="ac-eye" data-eye="in-pass">نمایش</button>
+          <div class="rpl" id="pn-reps"><p class="ac-empty">در حال بارگذاری…</p></div>
+        </div>
+      </section>
+
+      <!-- leaderboard -->
+      <section class="pn-pane ac-hide" id="pv-board">
+        <div class="pn-top">
+          <div><h2>لیدربرد</h2><p>هر خطی که با گزارش تو درست شود، یک امتیاز است.</p></div>
+        </div>
+        <div class="pn-card ac-surface"><div id="pn-board"></div></div>
+        <div class="pn-tiers">
+          <span class="ac-tier" style="color:#ffffff">Common ۱+</span>
+          <span class="ac-tier" style="color:#1eff00">Uncommon ۱۰+</span>
+          <span class="ac-tier" style="color:#0070dd">Rare ۵۰+</span>
+          <span class="ac-tier" style="color:#a335ee">Epic ۱۵۰+</span>
+          <span class="ac-tier" style="color:#ff8000">Legendary ۴۰۰+</span>
+        </div>
+      </section>
+
+      <!-- settings -->
+      <section class="pn-pane ac-hide" id="pv-set">
+        <div class="pn-top">
+          <div><h2>تنظیمات</h2><p>پروفایل، رمز و حریم خصوصی.</p></div>
+        </div>
+        <div class="pn-grid2">
+          <form class="pn-card ac-surface ac-form" id="set-form" novalidate>
+            <h3>پروفایل</h3>
+            <div class="ac-field">
+              <label class="ac-label" for="set-name">نام نمایشی</label>
+              <input class="ac-in" id="set-name" maxlength="32">
             </div>
-          </div>
-          <div class="ac-btns">
-            <button type="submit" class="btn btn-medallion" id="in-go">ورود</button>
-          </div>
-          <p class="ac-msg" id="in-msg" aria-live="polite"></p>
-          <p class="ac-hint">رمزت را فراموش کرده‌ای؟ از <a href="report.html">صفحهٔ گزارش</a> (ناشناس) برای ما بنویس و نام کاربری‌ات را بگو تا بازش کنیم.</p>
-        </form>
-      </div>
-
-      <div id="pane-up" class="ac-hide">
-        <h3 class="ac-h">اکانت تازه</h3>
-        <p class="ac-sub">ایمیل نمی‌خواهیم. فقط یک نام کاربری و یک رمز. با اکانت، هر گزارشی که بفرستی به اسم تو ثبت می‌شود و می‌بینی چند خط با گزارش تو درست شده.</p>
-        <form class="ac-form" id="up-form" novalidate>
-          <div class="ac-field">
-            <label class="ac-label" for="su-user">نام کاربری</label>
-            <input class="ac-in ltr" id="su-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="e.g. arthas_fa" required>
-            <p class="ac-hint">حروف انگلیسی کوچک، عدد و _ از ۳ تا ۲۰ نویسه. بعداً عوض نمی‌شود. اسم کاراکترت در بازی را این‌جا نگذار.</p>
-            <p class="ac-msg" id="su-user-msg" aria-live="polite"></p>
-          </div>
-          <div class="ac-field">
-            <label class="ac-label" for="su-name">نام نمایشی</label>
-            <input class="ac-in" id="su-name" maxlength="32" placeholder="همان اسمی که در لیدربرد دیده می‌شود">
-            <p class="ac-hint">فارسی یا انگلیسی. هر وقت خواستی از پنل عوضش کن.</p>
-          </div>
-          <div class="ac-field">
-            <label class="ac-label" for="su-pass">رمز</label>
-            <div class="ac-pw">
-              <input class="ac-in ltr" id="su-pass" type="password" autocomplete="new-password" maxlength="72" required>
-              <button type="button" class="ac-eye" data-eye="su-pass">نمایش</button>
+            <label class="ac-check"><input type="checkbox" id="set-board"><span>اسمم در لیدربرد دیده شود</span></label>
+            <p class="ac-msg" id="set-msg" aria-live="polite"></p>
+            <button type="submit" class="ac-btn" id="set-go">ذخیره</button>
+          </form>
+          <form class="pn-card ac-surface ac-form" id="pw-form" novalidate>
+            <h3>تغییر رمز</h3>
+            <div class="ac-field">
+              <label class="ac-label" for="pw-cur">رمز فعلی</label>
+              <div class="ac-pw">
+                <input class="ac-in ltr" id="pw-cur" type="password" autocomplete="current-password" maxlength="72">
+                <button type="button" class="ac-eye" data-eye="pw-cur" aria-label="نمایش رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
             </div>
-            <div class="ac-meter"><i id="su-meter"></i></div>
-            <p class="ac-hint">دست‌کم ۸ نویسه. رمزی که جای دیگر هم داری را نگذار.</p>
-          </div>
-          <div class="ac-field">
-            <label class="ac-label" for="su-pass2">تکرار رمز</label>
-            <input class="ac-in ltr" id="su-pass2" type="password" autocomplete="new-password" maxlength="72" required>
-          </div>
-          <label class="ac-check"><input type="checkbox" id="su-board" checked><span>اسمم در لیدربرد دیده شود (هر وقت خواستی خاموشش کن)</span></label>
-          <label class="ac-check"><input type="checkbox" id="su-rules"><span>قبول دارم: یک اکانت برای هر نفر، گزارش ساختگی یا تکراری برای امتیاز نمی‌فرستم، و اسم نمایشی توهین‌آمیز نمی‌گذارم. اکانتی که این‌ها را رعایت نکند از لیدربرد برداشته می‌شود.</span></label>
-          <div class="ac-btns">
-            <button type="submit" class="btn btn-medallion" id="up-go">ساخت اکانت</button>
-          </div>
-          <p class="ac-msg" id="up-msg" aria-live="polite"></p>
-        </form>
-      </div>
-    </div>
-
-    <!-- signed in: the panel -->
-    <div class="ac-hide" id="ac-panel" style="display:grid;gap:1.2rem">
-      <div class="ad-card ac-card">
-        <div class="ac-hero">
-          <div class="ac-av" id="pn-av">?</div>
-          <div class="ac-who">
-            <b id="pn-name"></b>
-            <span class="ac-user" id="pn-user"></span>
-            <span class="ac-join" id="pn-join"></span>
-            <span class="ac-tier" id="pn-tier">Poor</span>
-          </div>
-          <div class="ac-rank"><b id="pn-rank">–</b><small id="pn-rank-of"></small></div>
+            <div class="ac-field">
+              <label class="ac-label" for="pw-new">رمز تازه</label>
+              <input class="ac-in ltr" id="pw-new" type="password" autocomplete="new-password" maxlength="72">
+              <div class="ac-meter"><div class="ac-meter-bar"><i id="pw-meter"></i></div><span id="pw-meter-t">دست‌کم ۸ نویسه</span></div>
+            </div>
+            <div class="ac-field">
+              <label class="ac-label" for="pw-new2">تکرار رمز تازه</label>
+              <input class="ac-in ltr" id="pw-new2" type="password" autocomplete="new-password" maxlength="72">
+            </div>
+            <p class="ac-msg" id="pw-msg" aria-live="polite"></p>
+            <button type="submit" class="ac-btn ghost" id="pw-go">عوض کردن رمز</button>
+          </form>
         </div>
-        <div class="ac-stats">
-          <div class="ac-stat"><b id="st-sent">–</b><span>گزارش ارسالی</span></div>
-          <div class="ac-stat"><b id="st-help">–</b><span>گزارش مفید</span></div>
-          <div class="ac-stat"><b id="st-fix">–</b><span>خط درست‌شده</span></div>
-          <div class="ac-stat"><b id="st-rate">–</b><span>درصد مفید</span></div>
+        <div class="pn-card ac-surface pn-privacy">
+          <h3>چه چیزی ذخیره می‌شود؟</h3>
+          <p>نام کاربری، نام نمایشی، رمز (رمزنگاری‌شده، ما هم نمی‌بینیمش) و برای هر گزارش با اکانت: نوعش، یک خط از توضیحش، نسخهٔ افزونه و زمانش. ایمیل، شماره یا اسم کاراکتر نمی‌گیریم.</p>
         </div>
-        <div class="ac-next ac-hide" id="pn-next">
-          <p id="pn-next-t"></p>
-          <div class="ac-bar"><i id="pn-next-bar"></i></div>
-        </div>
-        <p class="ac-msg" id="pn-msg" aria-live="polite"></p>
-      </div>
-
-      <div class="ad-card ac-card">
-        <h3 class="ac-h">گزارش‌های من</h3>
-        <p class="ac-sub">گزارش‌هایی که با این اکانت فرستادی. بعد از هر نسخهٔ تازهٔ افزونه وضعیتشان به‌روز می‌شود: «در صف بررسی»، «بررسی شد» یا تعداد خط‌هایی که با آن درست شد.</p>
-        <div class="ac-list" id="pn-reps"><p class="ac-empty">در حال بارگذاری…</p></div>
-        <div class="ac-btns" style="margin-top:1rem"><a class="btn btn-medallion" href="report.html">ارسال گزارش تازه</a></div>
-      </div>
-
-      <div id="pn-board"></div>
-
-      <div class="ad-card ac-card">
-        <h3 class="ac-h">تنظیمات</h3>
-        <div class="ac-set">
+        <div class="pn-card ac-surface pn-danger">
           <div>
-            <form class="ac-form" id="set-form" novalidate>
-              <div class="ac-field">
-                <label class="ac-label" for="set-name">نام نمایشی</label>
-                <input class="ac-in" id="set-name" maxlength="32">
-              </div>
-              <label class="ac-check"><input type="checkbox" id="set-board"><span>اسمم در لیدربرد دیده شود</span></label>
-              <div class="ac-btns"><button type="submit" class="btn btn-medallion" id="set-go">ذخیره</button></div>
-              <p class="ac-msg" id="set-msg" aria-live="polite"></p>
-            </form>
+            <h3>پاک کردن حساب</h3>
+            <p>برگشت ندارد: حساب، جایت در لیدربرد و فهرست گزارش‌هایت پاک می‌شود. ترجمه‌هایی که با گزارش‌هایت درست شده در افزونه می‌مانند. برای تأیید، نام کاربری‌ات را بنویس.</p>
           </div>
-          <div>
-            <form class="ac-form" id="pw-form" novalidate>
-              <div class="ac-field">
-                <label class="ac-label" for="pw-cur">رمز فعلی</label>
-                <div class="ac-pw">
-                  <input class="ac-in ltr" id="pw-cur" type="password" autocomplete="current-password" maxlength="72">
-                  <button type="button" class="ac-eye" data-eye="pw-cur">نمایش</button>
-                </div>
-              </div>
-              <div class="ac-field">
-                <label class="ac-label" for="pw-new">رمز تازه</label>
-                <input class="ac-in ltr" id="pw-new" type="password" autocomplete="new-password" maxlength="72">
-                <div class="ac-meter"><i id="pw-meter"></i></div>
-              </div>
-              <div class="ac-field">
-                <label class="ac-label" for="pw-new2">تکرار رمز تازه</label>
-                <input class="ac-in ltr" id="pw-new2" type="password" autocomplete="new-password" maxlength="72">
-              </div>
-              <div class="ac-btns"><button type="submit" class="btn btn-stone" id="pw-go">عوض کردن رمز</button></div>
-              <p class="ac-msg" id="pw-msg" aria-live="polite"></p>
-            </form>
-          </div>
-        </div>
-        <div class="ac-btns" style="margin-top:1.2rem"><button type="button" class="btn btn-stone" id="out-go">خروج از اکانت</button></div>
-        <div class="ac-danger">
-          <p class="ac-hint" style="margin-bottom:.6rem">پاک کردن اکانت برگشت ندارد: اکانت، جایت در لیدربرد و فهرست گزارش‌هایت پاک می‌شود. خودِ گزارش‌ها و ترجمه‌هایی که با آن‌ها درست شده در افزونه می‌مانند. برای تأیید، نام کاربری‌ات را بنویس.</p>
-          <div class="ac-btns">
-            <input class="ac-in ltr" id="del-confirm" style="max-width:14rem" autocomplete="off" autocapitalize="off" spellcheck="false">
-            <button type="button" class="btn btn-stone btn-danger" id="del-go">پاک کردن اکانت</button>
+          <div class="pn-danger-row">
+            <input class="ac-in ltr" id="del-confirm" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="نام کاربری برای تأیید">
+            <button type="button" class="ac-btn danger" id="del-go">پاک کردن حساب</button>
           </div>
           <p class="ac-msg" id="del-msg" aria-live="polite"></p>
         </div>
-      </div>
-    </div>
-
-    <div class="ad-note reveal">
-      <p><b>چه چیزی ذخیره می‌شود؟</b> نام کاربری، نام نمایشی، رمز (رمزنگاری‌شده؛ ما هم نمی‌بینیمش) و برای هر گزارش با اکانت: نوعش، یک خط از توضیحش، نسخهٔ افزونه و زمانش. ایمیل، شماره یا اسم کاراکتر نمی‌گیریم.</p>
-      <p>گزارش ناشناس هم مثل قبل کار می‌کند و به هیچ اکانتی وصل نمی‌شود.</p>
+      </section>
     </div>
   </div>
-</section>
 </main>
 
 <footer class="footer">
@@ -239,7 +285,7 @@
 <script src="assets/js/support.js?v=20261031a"></script>
 <script src="assets/js/nav-menu.js?v=20261115b"></script>
 <script src="assets/js/wf-account.js?v=20261130a"></script>
-<script src="assets/js/leaderboard.js?v=20261130a"></script>
-<script src="assets/js/account.js?v=20261130a"></script>
+<script src="assets/js/leaderboard.js?v=20261130b"></script>
+<script src="assets/js/account.js?v=20261130b"></script>
 </body>
 </html>
