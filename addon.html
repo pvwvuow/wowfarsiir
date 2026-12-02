@@ -28,6 +28,21 @@
 .ad-shot-wide img{height:320px}
 .ad-shot span{font-size:.82rem;opacity:.85;line-height:1.6}
 @media(max-width:600px){.ad-shot-wide{grid-column:auto}.ad-shot-wide img{height:210px}}
+/* other add-ons: fading hairlines, square corner ticks, no rounded boxes */
+.ao{margin-top:3rem}
+.ao-title{margin:0;text-align:center}
+.ao-title small{display:block;margin-top:.5rem;font-size:.75rem;color:var(--mut);letter-spacing:.08em}
+.ao-item{--ln:rgba(240,199,94,.3);display:grid;grid-template-columns:13.5rem 1fr;gap:1.8rem;align-items:center;margin-top:1.3rem;padding:1.8rem 1.3rem;background:linear-gradient(90deg,transparent,var(--ln) 18%,var(--ln) 82%,transparent) center top/100% 1px no-repeat,linear-gradient(90deg,transparent,var(--ln) 18%,var(--ln) 82%,transparent) center bottom/100% 1px no-repeat,linear-gradient(90deg,transparent,rgba(240,199,94,.06) 25%,rgba(240,199,94,.06) 75%,transparent)}
+.ao-media{display:flex;flex-direction:column;gap:.7rem}
+.ao-shot{--c:rgba(240,199,94,.65);display:block;padding:.5rem;background:linear-gradient(var(--c),var(--c)) left top/11px 1px no-repeat,linear-gradient(var(--c),var(--c)) left top/1px 11px no-repeat,linear-gradient(var(--c),var(--c)) right top/11px 1px no-repeat,linear-gradient(var(--c),var(--c)) right top/1px 11px no-repeat,linear-gradient(var(--c),var(--c)) left bottom/11px 1px no-repeat,linear-gradient(var(--c),var(--c)) left bottom/1px 11px no-repeat,linear-gradient(var(--c),var(--c)) right bottom/11px 1px no-repeat,linear-gradient(var(--c),var(--c)) right bottom/1px 11px no-repeat,rgba(6,9,16,.6)}
+.ao-shot:hover{--c:rgba(246,224,163,.95)}
+.ao-shot img{display:block;width:100%;height:auto}
+.ao-body h3{margin:0;font-size:1.2rem;color:var(--parch)}
+.ao-tag{margin-top:.35rem;font-size:.78rem;color:var(--gold-2)}
+.ao-txt{margin-top:.9rem;font-size:.84rem;line-height:2;color:var(--parch-dim)}
+.ao-meta{margin-top:.6rem;font-size:.75rem;line-height:1.9;color:var(--mut)}
+.ao-body .ad-btns{justify-content:flex-start;margin-top:1.2rem}
+@media(max-width:640px){.ao-item{grid-template-columns:1fr;gap:1.2rem;text-align:center}.ao-media{max-width:15rem;margin:0 auto}.ao-body .ad-btns{justify-content:center}}
 </style>
 </head>
 <body>
@@ -142,6 +157,38 @@
       <p><b>تغییرات این نسخه</b></p>
       <p id="ad-notes" dir="ltr" style="white-space:pre-line;text-align:left;font-size:0.78rem">Fix: the names of players' pets are never treated as NPC names any more. New: the Status page explains the list of untranslated things and where to send it.</p>
       <p>متن انگلیسی یا اسم اشتباه دیدی؟ در بازی <b dir="ltr">/wowfa</b> ← «وضعیت» ← «انتخاب متن گزارش» را بزن و متن را در <a href="report.html">صفحهٔ گزارش باگ</a> بفرست؛ برای یک NPC هم رویش تارگت کن و <b dir="ltr">/wowfa target</b> را بزن. داده از <a href="https://foreverdb.net" target="_blank" rel="noopener">Data from ForeverDB.net</a>.</p>
+    </div>
+
+    <!-- other add-ons by the project -->
+    <div class="ao" id="more-addons">
+      <p class="ao-title reveal"><span class="ad-hero-label">افزونه‌های دیگر</span><small class="font-cinzel" dir="ltr">More add-ons</small></p>
+
+      <article class="ao-item reveal">
+        <div class="ao-media">
+          <a class="ao-shot" href="assets/img/addons/aurelia-wheel.svg" target="_blank" rel="noopener"><img src="assets/img/addons/aurelia-wheel.svg" alt="چرخ ایموت Aurelia داخل بازی" loading="lazy" width="400" height="376"></a>
+        </div>
+        <div class="ao-body">
+          <h3 class="font-cinzel" dir="ltr">Aurelia: Emote Wheel</h3>
+          <p class="ao-tag">چرخ ایموت برای وارکرفت</p>
+          <p class="ao-txt">کلید را نگه دار، به سمت ایموت بکش و رها کن. هر کدام از 258 ایموت آیکون خودش را دارد، پس <span dir="ltr">/cower</span> یا <span dir="ltr">/golfclap</span> را از روی شکلش پیدا می‌کنی، نه از میان یک لیست.</p>
+          <p class="ao-meta">تا 24 صفحه، اسلات سفارشی و پروفایل · تنظیمات با <span dir="ltr">/aurelia</span> · یک فایل برای همهٔ کلاینت‌ها</p>
+          <div class="ad-btns"><a class="btn btn-medallion" href="https://www.curseforge.com/projects/1846425" target="_blank" rel="noopener">CurseForge</a></div>
+        </div>
+      </article>
+
+      <article class="ao-item reveal">
+        <div class="ao-media">
+          <a class="ao-shot" href="assets/img/addons/bagnotebook-list.svg" target="_blank" rel="noopener"><img src="assets/img/addons/bagnotebook-list.svg" alt="پنجرهٔ Bag Notebook با لیست وسایل کیف" loading="lazy" width="336" height="391"></a>
+          <a class="ao-shot" href="assets/img/addons/bagnotebook-hover.svg" target="_blank" rel="noopener"><img src="assets/img/addons/bagnotebook-hover.svg" alt="دکمهٔ Bag Notebook با هشدار وسیلهٔ کم" loading="lazy" width="383" height="174"></a>
+        </div>
+        <div class="ao-body">
+          <h3 class="font-cinzel" dir="ltr">Bag Notebook</h3>
+          <p class="ao-tag">یادداشت و لیست وسایل کیف</p>
+          <p class="ao-txt">چیزهایی که همیشه باید همراهت باشد را در لیست می‌گذاری و وقتی چیزی کم شود، دکمه قرمز می‌شود و قبل از dungeon و ready check هشدار می‌دهد. یادداشت‌هایت هم در همان پنجره است.</p>
+          <p class="ao-meta">یادداشت با تایمر · چند لیست مثل Raid و Fishing · اشتراک لیست با party، raid و guild · <span dir="ltr">/bnote</span></p>
+          <div class="ad-btns"><a class="btn btn-medallion" href="https://www.curseforge.com/projects/1841884" target="_blank" rel="noopener">CurseForge</a></div>
+        </div>
+      </article>
     </div>
 
     <!-- notes -->
