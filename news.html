@@ -191,8 +191,8 @@ function cardHTML(a) {
     .map((t) => `<span class="nw-tag">${esc(t)}</span>`).join(" ");
   return `
   <article class="nw-card" data-id="${esc(a.id)}">
-    ${a.thumb ? `<a class="nw-fig" href="#read-${esc(a.id)}" data-read="${esc(a.id)}"><img class="nw-thumb" src="${esc(a.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>` : ""}
-    <h3><a href="#read-${esc(a.id)}" data-read="${esc(a.id)}">${esc(a.title_fa)}</a></h3>
+    ${a.thumb ? `<a class="nw-fig" href="article.html?id=${encodeURIComponent(a.id)}"><img class="nw-thumb" src="${esc(a.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>` : ""}
+    <h3><a href="article.html?id=${encodeURIComponent(a.id)}">${esc(a.title_fa)}</a></h3>
     <p class="nw-lead">${esc(a.lead_fa)}</p>
     <div class="nw-meta">
       <span>🗓 ${faDate(a.published_at)}</span>
@@ -200,7 +200,7 @@ function cardHTML(a) {
       ${tags}
     </div>
     <div class="nw-actions">
-      <a class="btn btn-stone btn-sm" href="#read-${esc(a.id)}" data-read="${esc(a.id)}">خواندن</a>
+      <a class="btn btn-stone btn-sm" href="article.html?id=${encodeURIComponent(a.id)}">خواندن</a>
       <a class="btn btn-stone btn-sm" href="${esc(a.page_url)}" target="_blank" rel="noopener">نسخهٔ wowheadFA</a>
     </div>
   </article>`;
@@ -224,6 +224,9 @@ function render() {
 }
 
 function openReader(id) {
+  /* 10 Dec 2026: every news has its own page (article.html?id=), no pop-up any more */
+  location.href = "article.html?id=" + encodeURIComponent(id);
+  return;
   const a = DATA.published.find((x) => String(x.id) === String(id));
   if (!a) return;
   const render = () => {
@@ -282,6 +285,8 @@ document.getElementById("nw-reg-url").addEventListener("keydown", (e) => { if (e
 (async () => {
   try {
     DATA = await loadNews();
+    const q0 = new URLSearchParams(location.search).get("q");
+    if (q0) document.getElementById("nw-search").value = q0;
     render();
     const m = location.hash.match(/^#read-(\d+)$/);
     if (m) openReader(m[1]);
