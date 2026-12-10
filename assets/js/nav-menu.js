@@ -112,6 +112,15 @@
     accLoader.src = BASE + "assets/js/wf-account.js?v=20261130a";
     document.head.appendChild(accLoader);
   }
+  /* 10 Dec 2026 (the owner: visit stats): wf-stats.js counts one visit per page view on the
+     site's Supabase (supabase/wowfa_stats.sql); no cookie, no IP, a random id in localStorage.
+     The owner reads the numbers on stats.html. */
+  if (!document.querySelector('script[src*="wf-stats.js"]')) {
+    var stLoader = document.createElement("script");
+    stLoader.src = BASE + "assets/js/wf-stats.js?v=20261210a";
+    stLoader.async = true;
+    document.head.appendChild(stLoader);
+  }
 
   var nav = document.querySelector(".nav-links");
   var header = document.querySelector("header.nav");
