@@ -163,7 +163,7 @@
   }
 
   /* ------------------------------------------------------------ panel sections */
-  var PANES = { home: "", reps: "reports", board: "board", set: "settings" };
+  var PANES = { home: "", reps: "reports", inbox: "inbox", board: "board", set: "settings" };
   function paneFromHash() {
     var h = location.hash.replace("#", "");
     for (var k in PANES) if (PANES[k] && PANES[k] === h) return k;
@@ -173,6 +173,7 @@
     if (!PANES.hasOwnProperty(name)) name = "home";
     each(".pn-nav [data-go]", function (b) { b.setAttribute("aria-selected", b.getAttribute("data-go") === name ? "true" : "false"); });
     Object.keys(PANES).forEach(function (k) { show("pv-" + k, k === name); });
+    if (name === "inbox") openInbox();
     if (push !== false && window.history && history.replaceState) {
       history.replaceState(null, "", location.pathname + location.search + (PANES[name] ? "#" + PANES[name] : ""));
     }
@@ -281,6 +282,77 @@
     e.appendChild(a);
     box.appendChild(e);
   }
+  /* the message inbox: one private thread with the site owner, not tied to a report.
+     inbox is null while the messages table does not exist yet. */
+  var inbox = null;
+  function unreadInbox() {
+    return inbox ? inbox.filter(function (m) { return m.from_owner && !m.read_at; }).length : 0;
+  }
+  function drawInboxBadge() {
+    var n = unreadInbox();
+    $("nav-inbox").textContent = n ? faNum(n) : "";
+  }
+  function drawInbox() {
+    var box = $("pn-inbox");
+    if (!box) return;
+    box.textContent = "";
+    if (inbox === null) {
+      box.appendChild(el("p", "ac-empty", "صندوق پیام هنوز روشن نشده؛ به‌زودی همین‌جا پیام‌های تیم ووف فارسی را می‌بینی."));
+      return;
+    }
+    var list = el("div", "rpi-th-list");
+    if (!inbox.length) {
+      list.appendChild(el("p", "rpi-th-empty", "هنوز پیامی ردوبدل نشده. اگر حرفی با تیم ووف فارسی داری، همین‌جا بنویس."));
+    }
+    inbox.forEach(function (m) {
+      var row = el("div", "rpi-msg" + (m.from_owner ? " owner" : " mine") + (m.from_owner && !m.read_at ? " unread" : ""));
+      var head = el("div", "rpi-msg-h");
+      head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "تیم ووف فارسی" : "پیام تو"));
+      if (m.from_owner && !m.read_at) head.appendChild(el("span", "rpi-new", "تازه"));
+      head.appendChild(el("span", "", A.jdate(m.created_at)));
+      row.appendChild(head);
+      row.appendChild(el("div", "rpi-msg-b", m.body));
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    var form = el("form", "rpi-th-form");
+    var ta = document.createElement("textarea");
+    ta.rows = 2;
+    ta.maxLength = 2000;
+    ta.placeholder = "پیامت را بنویس…";
+    ta.setAttribute("aria-label", "پیام به تیم ووف فارسی");
+    var btn = el("button", "rpi-th-send", "ارسال پیام");
+    btn.type = "submit";
+    var note = el("span", "rpi-th-note", "");
+    form.appendChild(ta);
+    var foot = el("div", "rpi-th-foot");
+    foot.appendChild(btn);
+    foot.appendChild(note);
+    form.appendChild(foot);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = ta.value.trim();
+      if (!text || btn.disabled) return;
+      busy(btn, true);
+      note.textContent = "";
+      A.sendMessage(text).then(function (row) {
+        inbox.push(row || { from_owner: false, body: text, created_at: new Date().toISOString() });
+        ta.value = "";
+        drawInbox();
+      }, function (err) {
+        note.textContent = err.message;
+      }).then(function () { busy(btn, false); });
+    });
+    box.appendChild(form);
+  }
+  function openInbox() {
+    drawInbox();
+    if (!inbox || !unreadInbox()) return;
+    A.markMessagesRead().then(function () {
+      inbox.forEach(function (m) { if (m.from_owner) m.read_at = m.read_at || new Date().toISOString(); });
+      drawInboxBadge();
+    }, function () { /* the badge stays; reading still worked */ });
+  }
   function drawReps() {
     var box = $("pn-reps");
     box.textContent = "";
@@ -318,9 +390,11 @@
     go(paneFromHash(), false);
 
     Promise.all([A.profile(), A.myReports(), A.credits(),
-      A.myReplies().then(function (r) { return r || []; }, function () { return null; })
+      A.myReplies().then(function (r) { return r || []; }, function () { return null; }),
+      A.myMessages().then(function (r) { return r || []; }, function () { return null; })
     ]).then(function (res) {
       var p = res[0], reps = res[1] || [], by = res[2] || {}, replies = res[3];
+      inbox = res[4];
       who(p.display_name, p.username);
       $("pn-join").textContent = "عضو از " + A.jdate(p.created_at);
       $("set-name").value = p.display_name;
@@ -392,6 +466,17 @@
         }
         try { localStorage.setItem(rSeenKey, JSON.stringify(ownerMsgs.map(function (m) { return m.id; }))); } catch (e) { /* private mode */ }
       }
+
+      /* unread inbox messages tell their player, and ride as a count on the nav */
+      drawInboxBadge();
+      if (unreadInbox()) {
+        var prevIn = $("pn-msg").textContent;
+        msg("pn-msg", (prevIn ? prevIn + " " : "") + "✉ " +
+          (unreadInbox() === 1 ? "یک پیام تازه" : faNum(unreadInbox()) + " پیام تازه") +
+          " در صندوق پیامت داری؛ از بخش «صندوق پیام» بخوانش.", "ok");
+      }
+      drawInbox();
+      if (paneFromHash() === "inbox") openInbox();
 
       drawRecent();
       drawReps();

@@ -324,6 +324,28 @@
       body: { report_id: reportId, body: text }
     }).then(function (rows) { return rows && rows[0]; });
   }
+  /* the message inbox (supabase/wowfa_messages.sql): a private thread with the site
+     owner, not tied to a report. Until that file has been run these calls fail;
+     callers treat that as "no inbox yet". */
+  function myMessages() {
+    return rest("/messages?select=id,from_owner,body,created_at,read_at&order=created_at.asc&limit=1000");
+  }
+  function sendMessage(body) {
+    var text = String(body || "").trim().slice(0, 2000);
+    if (!text) return Promise.reject(new Error("متن پیام خالی است."));
+    return rest("/messages", {
+      method: "POST",
+      prefer: "return=representation",
+      body: { body: text }
+    }).then(function (rows) { return rows && rows[0]; });
+  }
+  function markMessagesRead() {
+    return rest("/messages?from_owner=eq.true&read_at=is.null", {
+      method: "PATCH",
+      prefer: "return=minimal",
+      body: { read_at: new Date().toISOString() }
+    });
+  }
   function deleteMe() {
     return rest("/rpc/wowfa_delete_me", { method: "POST", body: {} }).then(function () { write(null); });
   }
@@ -423,6 +445,7 @@
         ".wfacc-av{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid rgba(240,199,94,.6);background:#080b13;color:#f0c75e;font-weight:800;font-size:11px}" +
         ".wfacc-chip.out::before{content:\"\";width:4px;height:4px;background:#f0c75e;transform:rotate(45deg)}" +
         ".wfacc-chip .wfacc-nm{max-width:9rem;overflow:hidden;text-overflow:ellipsis}" +
+        ".wfacc-unread{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border:1px solid #f0c75e;background:#f0c75e;color:#080b13;font-weight:800;font-size:11px;line-height:1}" +
         "@media(max-width:860px){.wfacc-chip .wfacc-nm{display:none}.wfacc-chip{padding:.25rem;border-bottom:0}.wfacc-chip.out .wfacc-nm{display:inline}}";
       document.head.appendChild(st);
     }
@@ -441,10 +464,27 @@
       a.appendChild(el("span", "wfacc-av", initial(nm)));
       a.appendChild(el("span", "wfacc-nm", nm));
       a.title = "پنل کاربری (@" + session.username + ")";
+      /* unread inbox messages ride on the header chip, on every page */
+      if (unreadN > 0) {
+        var bd = el("span", "wfacc-unread", faNum(unreadN));
+        bd.title = faNum(unreadN) + " پیام خوانده‌نشده در صندوق پیام";
+        a.appendChild(bd);
+        a.href = BASE + "account.html#inbox";
+      }
+      checkUnread();
     } else {
       a.appendChild(el("span", "wfacc-nm", "ورود / ثبت‌نام"));
       a.title = "ورود یا ساخت اکانت";
     }
+  }
+  var unreadN = 0, unreadChecked = false;
+  function checkUnread() {
+    if (unreadChecked || !session) return;
+    unreadChecked = true;
+    myMessages().then(function (rows) {
+      var n = (rows || []).filter(function (m) { return m.from_owner && !m.read_at; }).length;
+      if (n !== unreadN) { unreadN = n; chip(); }
+    }, function () { /* inbox not switched on yet: no badge */ });
   }
   function chipSoon() {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", chip);
@@ -471,6 +511,9 @@
     dropReport: dropReport,
     myReplies: myReplies,
     sendReply: sendReply,
+    myMessages: myMessages,
+    sendMessage: sendMessage,
+    markMessagesRead: markMessagesRead,
     deleteMe: deleteMe,
     usernameTaken: usernameTaken,
     credits: credits,
