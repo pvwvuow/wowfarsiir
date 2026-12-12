@@ -216,7 +216,63 @@
       sc.appendChild(nw);
     }
     it.appendChild(sc);
+    if (x.thread) it.appendChild(threadBox(x));
     return it;
+  }
+  /* the private conversation under a report: the owner's answers and mine.
+     x.thread is null while the replies table does not exist yet, then no box at all. */
+  function threadBox(x) {
+    var box = el("div", "rpi-th");
+    var list = el("div", "rpi-th-list");
+    function draw() {
+      list.textContent = "";
+      if (!x.thread.length) {
+        list.appendChild(el("p", "rpi-th-empty", "هنوز پیامی ردوبدل نشده. اگر چیزی هست، همین‌جا بنویس."));
+      }
+      x.thread.forEach(function (m) {
+        var row = el("div", "rpi-msg" + (m.from_owner ? " owner" : " mine"));
+        var head = el("div", "rpi-msg-h");
+        head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "پاسخ تیم ووف فارسی" : "پیام تو"));
+        head.appendChild(el("span", "", A.jdate(m.created_at)));
+        row.appendChild(head);
+        row.appendChild(el("div", "rpi-msg-b", m.body));
+        list.appendChild(row);
+      });
+    }
+    draw();
+    box.appendChild(list);
+    var form = el("form", "rpi-th-form");
+    var ta = document.createElement("textarea");
+    ta.rows = 2;
+    ta.maxLength = 2000;
+    ta.placeholder = "پاسخت را بنویس…";
+    ta.setAttribute("aria-label", "پاسخ به این گزارش");
+    var btn = el("button", "rpi-th-send", "ارسال پاسخ");
+    btn.type = "submit";
+    var note = el("span", "rpi-th-note", "");
+    form.appendChild(ta);
+    var foot = el("div", "rpi-th-foot");
+    foot.appendChild(btn);
+    foot.appendChild(note);
+    form.appendChild(foot);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = ta.value.trim();
+      if (!text || btn.disabled) return;
+      busy(btn, true);
+      note.textContent = "";
+      A.sendReply(x.r.id, text).then(function (row) {
+        x.thread.push(row || { from_owner: false, body: text, created_at: new Date().toISOString() });
+        ta.value = "";
+        draw();
+        drawReps();
+        drawRecent();
+      }, function (err) {
+        note.textContent = err.message;
+      }).then(function () { busy(btn, false); });
+    });
+    box.appendChild(form);
+    return box;
   }
   function emptyReps(box, text) {
     var e = el("p", "ac-empty", text + " ");
@@ -261,8 +317,10 @@
     who(s.name, s.username);
     go(paneFromHash(), false);
 
-    Promise.all([A.profile(), A.myReports(), A.credits()]).then(function (res) {
-      var p = res[0], reps = res[1] || [], by = res[2] || {};
+    Promise.all([A.profile(), A.myReports(), A.credits(),
+      A.myReplies().then(function (r) { return r || []; }, function () { return null; })
+    ]).then(function (res) {
+      var p = res[0], reps = res[1] || [], by = res[2] || {}, replies = res[3];
       who(p.display_name, p.username);
       $("pn-join").textContent = "عضو از " + A.jdate(p.created_at);
       $("set-name").value = p.display_name;
@@ -274,7 +332,9 @@
         if (st.kind === "fixed") { fixes += st.n; helped += 1; }
         cnt.all += 1;
         cnt[st.kind] += 1;
-        return { r: r, st: st };
+        var thread = replies === null ? null
+          : replies.filter(function (m) { return m.report_id === r.id; });
+        return { r: r, st: st, thread: thread };
       });
       Object.keys(cnt).forEach(function (k) { $("f-" + k).textContent = faNum(cnt[k]); });
       $("nav-reps").textContent = reps.length ? faNum(reps.length) : "";
@@ -317,6 +377,21 @@
           " \u062f\u0631\u0633\u062a \u0634\u062f: " + faNum(nf) + " \u062e\u0637 \u0628\u0627 \u06a9\u0645\u06a9 \u062a\u0648 \u0641\u0627\u0631\u0633\u06cc \u06cc\u0627 \u0627\u0635\u0644\u0627\u062d \u0634\u062f \u0648 \u062f\u0631 \u0622\u062e\u0631\u06cc\u0646 \u0646\u0633\u062e\u0647\u0654 \u0627\u0641\u0632\u0648\u0646\u0647 \u0647\u0633\u062a. \u0645\u0645\u0646\u0648\u0646!", "ok");
       }
       try { localStorage.setItem(seenKey, JSON.stringify(fixedRows.map(function (x) { return x.r.id; }))); } catch (e) { /* private mode */ }
+
+      /* a new answer from the owner tells its player too, once per message on this device */
+      if (replies) {
+        var rSeenKey = "wfacc-replies-" + s.uid, rSeen = {};
+        try { (JSON.parse(localStorage.getItem(rSeenKey)) || []).forEach(function (id) { rSeen[id] = 1; }); } catch (e) { rSeen = {}; }
+        var ownerMsgs = replies.filter(function (m) { return m.from_owner; });
+        var freshMsgs = ownerMsgs.filter(function (m) { return !rSeen[m.id]; });
+        if (freshMsgs.length) {
+          var prev = $("pn-msg").textContent;
+          msg("pn-msg", (prev ? prev + " " : "") + "\u2709 " +
+            (freshMsgs.length === 1 ? "\u06cc\u06a9 \u067e\u0627\u0633\u062e \u062a\u0627\u0632\u0647" : faNum(freshMsgs.length) + " \u067e\u0627\u0633\u062e \u062a\u0627\u0632\u0647") +
+            " \u0628\u0631\u0627\u06cc \u06af\u0632\u0627\u0631\u0634\u200c\u0647\u0627\u06cc\u062a \u0622\u0645\u062f\u0647\u061b \u067e\u0627\u06cc\u06cc\u0646 \u0647\u0645\u0627\u0646 \u06af\u0632\u0627\u0631\u0634 \u0645\u06cc\u200c\u0628\u06cc\u0646\u06cc\u200c\u0627\u0634.", "ok");
+        }
+        try { localStorage.setItem(rSeenKey, JSON.stringify(ownerMsgs.map(function (m) { return m.id; }))); } catch (e) { /* private mode */ }
+      }
 
       drawRecent();
       drawReps();

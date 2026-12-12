@@ -310,6 +310,20 @@
   function dropReport(id) {
     return rest("/reports?id=eq." + encodeURIComponent(id), { method: "DELETE", prefer: "return=minimal" });
   }
+  /* the private thread under my reports (supabase/wowfa_replies.sql). Until that file has
+     been run in the Supabase editor these calls fail; callers treat that as "no thread yet". */
+  function myReplies() {
+    return rest("/replies?select=id,report_id,from_owner,body,created_at&order=created_at.asc&limit=1000");
+  }
+  function sendReply(reportId, body) {
+    var text = String(body || "").trim().slice(0, 2000);
+    if (!text) return Promise.reject(new Error("متن پیام خالی است."));
+    return rest("/replies", {
+      method: "POST",
+      prefer: "return=representation",
+      body: { report_id: reportId, body: text }
+    }).then(function (rows) { return rows && rows[0]; });
+  }
   function deleteMe() {
     return rest("/rpc/wowfa_delete_me", { method: "POST", body: {} }).then(function () { write(null); });
   }
@@ -455,6 +469,8 @@
     myReports: myReports,
     addReport: addReport,
     dropReport: dropReport,
+    myReplies: myReplies,
+    sendReply: sendReply,
     deleteMe: deleteMe,
     usernameTaken: usernameTaken,
     credits: credits,
