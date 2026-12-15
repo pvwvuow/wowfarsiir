@@ -433,3 +433,26 @@ l.async=!0,
 l.src=c,
 a.appendChild(l);
 }(window,document,"yektanet");
+
+/* Latest WoWFA release: keep the addon page version/download current automatically.
+   Static HTML is only a fallback; this reads the newest GitHub release (incl. beta). */
+(function () {
+  var ver = document.getElementById('ad-ver');
+  if (!ver) return;
+  fetch('https://api.github.com/repos/pvwvuow/wowfarsi-addon/releases?per_page=1', {cache: 'no-store'})
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rels) {
+      if (!rels || !rels.length) return;
+      var rel = rels[0];
+      var m = /(\d+\.\d+\.\d+\.\d+-beta)/.exec(rel.tag_name || '') || /(\d+\.\d+\.\d+\.\d+-beta)/.exec(rel.name || '');
+      if (m) ver.textContent = m[1];
+      var zip = (rel.assets || []).filter(function (a) { return /\.zip$/i.test(a.name); })[0];
+      var dl = document.getElementById('ad-dl');
+      if (dl && zip) dl.href = zip.browser_download_url;
+      var size = document.getElementById('ad-size');
+      if (size && zip && zip.size) size.textContent = (zip.size / 1048576).toFixed(1) + ' MB';
+      var gh = document.getElementById('ad-gh');
+      if (gh && rel.html_url) gh.href = rel.html_url;
+    })
+    .catch(function () { /* keep static fallback */ });
+})();
