@@ -316,7 +316,9 @@
   }
   function threads() {
     var list = [], byKey = {}, legacy = null, seen = {};
-    (inbox || []).forEach(function (m) {
+    (inbox || []).slice().sort(function (a, b) {
+      return String(a.created_at).localeCompare(String(b.created_at));
+    }).forEach(function (m) {
       /* never render the same row twice: same id, or an exact duplicate row */
       var dupKey = m.id != null ? "id:" + m.id
         : "row:" + !!m.from_owner + "|" + m.created_at + "|" + cleanBody(m);
@@ -341,10 +343,9 @@
       th.first = th.msgs[0];
       th.last = th.msgs[th.msgs.length - 1];
       th.unread = th.msgs.filter(function (m) { return m.from_owner && !m.read_at; }).length;
-      /* inbox threads are conversations WITH the team: list/detail identity is
-         always the team, even when the user's reply is the latest message.
-         Using th.last here made a team message look sent by the user. */
-      th.fromTeam = th.msgs.some(function (m) { return m.from_owner; });
+      /* list/detail identity = whoever sent the FIRST message of the thread:
+         team-started shows team logo/name, user-started shows user avatar/name. */
+      th.fromTeam = !!th.first.from_owner;
     });
     return list.sort(function (a, b) {
       return String(b.last.created_at).localeCompare(String(a.last.created_at));
@@ -538,11 +539,11 @@
       item.setAttribute("role", "listitem");
       item.setAttribute("aria-label",
         (unread ? faNum(th.unread) + " پیام جدید. " : "") +
-        "باز کردن گفتگو با " + TEAM_NAME + ": " + ticketTitle(th.first));
-      item.appendChild(teamAvatar("tk-av"));
+        "باز کردن گفتگو با " + senderName(th.first.from_owner) + ": " + ticketTitle(th.first));
+      item.appendChild(senderAvatar(th.first.from_owner, "tk-av"));
       var main = el("span", "tk-main");
       var top = el("span", "tk-top");
-      top.appendChild(el("span", "tk-who", TEAM_NAME));
+      top.appendChild(el("span", "tk-who", senderName(th.first.from_owner)));
       if (unread) top.appendChild(newBadge());
       var date = el("span", "tk-date", msgWhen(m.created_at));
       date.title = A.jdate(m.created_at);
@@ -588,11 +589,11 @@
     back.addEventListener("click", function () { openTicketId = null; freshIds = {}; drawInbox(); });
     box.appendChild(back);
     var titleRow = el("div", "tk-title-row");
-    titleRow.appendChild(teamAvatar("tk-av"));
+    titleRow.appendChild(senderAvatar(th.first.from_owner, "tk-av"));
     var tMain = el("div", "tk-main");
     tMain.appendChild(el("h3", "tk-detail-title", ticketTitle(th.first)));
     tMain.appendChild(el("span", "tk-date",
-      TEAM_NAME + " · " + faNum(th.msgs.length) + " پیام · آخرین پیام از " +
+      senderName(th.first.from_owner) + " · " + faNum(th.msgs.length) + " پیام · آخرین پیام از " +
       senderName(th.last.from_owner) + ": " + msgWhen(th.last.created_at)));
     titleRow.appendChild(tMain);
     if (th.unread) titleRow.appendChild(newBadge());
