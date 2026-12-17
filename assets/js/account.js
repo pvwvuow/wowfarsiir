@@ -602,7 +602,6 @@
     var tMain = el("div", "tk-main");
     tMain.appendChild(el("h3", "tk-detail-title", senderName(th.first.from_owner)));
     titleRow.appendChild(tMain);
-    titleRow.appendChild(el("span", "tk-meta", faNum(th.msgs.length) + " پیام · " + msgWhen(th.last.created_at)));
     if (th.unread) titleRow.appendChild(newBadge());
     box.appendChild(titleRow);
     var thread = el("div", "tk-thread");
