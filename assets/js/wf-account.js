@@ -445,7 +445,7 @@
         ".wfacc-av{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid rgba(240,199,94,.6);background:#080b13;color:#f0c75e;font-weight:800;font-size:11px}" +
         ".wfacc-chip.out::before{content:\"\";width:4px;height:4px;background:#f0c75e;transform:rotate(45deg)}" +
         ".wfacc-chip .wfacc-nm{max-width:9rem;overflow:hidden;text-overflow:ellipsis}" +
-        ".wfacc-unread{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border:1px solid #f0c75e;background:#f0c75e;color:#080b13;font-weight:800;font-size:11px;line-height:1}" +
+        ".wfacc-unread{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #ff6b6b;border-radius:999px;background:#d92323;color:#fff;font-weight:800;font-size:11px;line-height:1;box-shadow:0 0 0 2px rgba(217,35,35,.25)}" +
         "@media(max-width:860px){.wfacc-chip .wfacc-nm{display:none}.wfacc-chip{padding:.25rem;border-bottom:0}.wfacc-chip.out .wfacc-nm{display:inline}}";
       document.head.appendChild(st);
     }
@@ -466,8 +466,9 @@
       a.title = "پنل کاربری (@" + session.username + ")";
       /* unread inbox messages ride on the header chip, on every page */
       if (unreadN > 0) {
-        var bd = el("span", "wfacc-unread", faNum(unreadN));
+        var bd = el("span", "wfacc-unread", unreadN > 99 ? faNum(99) + "+" : faNum(unreadN));
         bd.title = faNum(unreadN) + " پیام خوانده‌نشده در صندوق پیام";
+        bd.setAttribute("aria-label", bd.title);
         a.appendChild(bd);
         a.href = BASE + "account.html#inbox";
       }

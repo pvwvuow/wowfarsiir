@@ -290,7 +290,10 @@
   }
   function drawInboxBadge() {
     var n = unreadInbox();
-    $("nav-inbox").textContent = n ? faNum(n) : "";
+    var badge = $("nav-inbox");
+    badge.textContent = n ? (n > 99 ? faNum(99) + "+" : faNum(n)) : "";
+    badge.title = n ? faNum(n) + " پیام خوانده‌نشده در صندوق پیام" : "";
+    badge.setAttribute("aria-label", badge.title);
   }
   function drawInbox() {
     var box = $("pn-inbox");
