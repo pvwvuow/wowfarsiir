@@ -346,6 +346,14 @@
       body: { read_at: new Date().toISOString() }
     });
   }
+  /* ticket inbox: opening one message reads only that message */
+  function markMessageRead(id) {
+    return rest("/messages?id=eq." + encodeURIComponent(id) + "&from_owner=eq.true&read_at=is.null", {
+      method: "PATCH",
+      prefer: "return=minimal",
+      body: { read_at: new Date().toISOString() }
+    });
+  }
   function deleteMe() {
     return rest("/rpc/wowfa_delete_me", { method: "POST", body: {} }).then(function () { write(null); });
   }
@@ -515,6 +523,7 @@
     myMessages: myMessages,
     sendMessage: sendMessage,
     markMessagesRead: markMessagesRead,
+    markMessageRead: markMessageRead,
     deleteMe: deleteMe,
     usernameTaken: usernameTaken,
     credits: credits,

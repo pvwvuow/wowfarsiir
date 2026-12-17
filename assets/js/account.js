@@ -295,6 +295,40 @@
     badge.title = n ? faNum(n) + " پیام خوانده‌نشده در صندوق پیام" : "";
     badge.setAttribute("aria-label", badge.title);
   }
+  var openTicketId = null;
+  function ticketTitle(m) {
+    var first = String(m.body || "").split(/\n/)[0].trim();
+    if (first.length > 64) first = first.slice(0, 64).trim() + "…";
+    return first || (m.from_owner ? "پیام تیم ووف فارسی" : "پیام تو");
+  }
+  function ticketPreview(m) {
+    var text = String(m.body || "").replace(/\s+/g, " ").trim();
+    return text.length > 110 ? text.slice(0, 110).trim() + "…" : text;
+  }
+  function messageForm(placeholder, label, after) {
+    var form = el("form", "rpi-th-form tk-form");
+    var ta = document.createElement("textarea");
+    ta.rows = 2; ta.maxLength = 2000; ta.placeholder = placeholder;
+    ta.setAttribute("aria-label", label);
+    var btn = el("button", "rpi-th-send", label); btn.type = "submit";
+    var note = el("span", "rpi-th-note", "");
+    form.appendChild(ta);
+    var foot = el("div", "rpi-th-foot"); foot.appendChild(btn); foot.appendChild(note);
+    form.appendChild(foot);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = ta.value.trim();
+      if (!text || btn.disabled) return;
+      busy(btn, true); note.textContent = "";
+      A.sendMessage(text).then(function (row) {
+        var saved = row || { id: "local-" + Date.now(), from_owner: false, body: text, created_at: new Date().toISOString() };
+        inbox.push(saved); ta.value = "";
+        if (after) after(saved); else drawInbox();
+      }, function (err) { note.textContent = err.message; })
+        .then(function () { busy(btn, false); });
+    });
+    return form;
+  }
   function drawInbox() {
     var box = $("pn-inbox");
     if (!box) return;
@@ -303,58 +337,67 @@
       box.appendChild(el("p", "ac-empty", "صندوق پیام هنوز روشن نشده؛ به‌زودی همین‌جا پیام‌های تیم ووف فارسی را می‌بینی."));
       return;
     }
-    var list = el("div", "rpi-th-list");
+    var open = null;
+    inbox.forEach(function (m) { if (String(m.id) === String(openTicketId)) open = m; });
+    if (open) { drawTicket(box, open); return; }
+    openTicketId = null;
+    var list = el("div", "tk-list");
     if (!inbox.length) {
-      list.appendChild(el("p", "rpi-th-empty", "هنوز پیامی ردوبدل نشده. اگر حرفی با تیم ووف فارسی داری، همین‌جا بنویس."));
+      list.appendChild(el("p", "rpi-th-empty", "هنوز پیامی نداری. اگر حرفی با تیم ووف فارسی داری، پایین همین‌جا پیام تازه بفرست."));
     }
-    inbox.forEach(function (m) {
-      var row = el("div", "rpi-msg" + (m.from_owner ? " owner" : " mine") + (m.from_owner && !m.read_at ? " unread" : ""));
-      var head = el("div", "rpi-msg-h");
-      head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "تیم ووف فارسی" : "پیام تو"));
-      if (m.from_owner && !m.read_at) head.appendChild(el("span", "rpi-new", "تازه"));
-      head.appendChild(el("span", "", A.jdate(m.created_at)));
-      row.appendChild(head);
-      row.appendChild(el("div", "rpi-msg-b", m.body));
-      list.appendChild(row);
+    inbox.slice().reverse().forEach(function (m) {
+      var unread = !!(m.from_owner && !m.read_at);
+      var item = el("button", "tk-item" + (unread ? " unread" : ""));
+      item.type = "button";
+      item.setAttribute("aria-label", "باز کردن پیام: " + ticketTitle(m));
+      var main = el("span", "tk-main");
+      var top = el("span", "tk-top");
+      top.appendChild(el("span", "tk-who", m.from_owner ? "تیم ووف فارسی" : "پیام تو"));
+      top.appendChild(el("span", "tk-date", A.jdate(m.created_at)));
+      main.appendChild(top);
+      main.appendChild(el("span", "tk-title", ticketTitle(m)));
+      main.appendChild(el("span", "tk-preview", ticketPreview(m)));
+      item.appendChild(main);
+      if (unread) item.appendChild(el("span", "tk-badge", faNum(1)));
+      item.appendChild(el("span", "tk-arrow", "‹"));
+      item.addEventListener("click", function () { openTicket(m); });
+      list.appendChild(item);
     });
     box.appendChild(list);
-    var form = el("form", "rpi-th-form");
-    var ta = document.createElement("textarea");
-    ta.rows = 2;
-    ta.maxLength = 2000;
-    ta.placeholder = "پیامت را بنویس…";
-    ta.setAttribute("aria-label", "پیام به تیم ووف فارسی");
-    var btn = el("button", "rpi-th-send", "ارسال پیام");
-    btn.type = "submit";
-    var note = el("span", "rpi-th-note", "");
-    form.appendChild(ta);
-    var foot = el("div", "rpi-th-foot");
-    foot.appendChild(btn);
-    foot.appendChild(note);
-    form.appendChild(foot);
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var text = ta.value.trim();
-      if (!text || btn.disabled) return;
-      busy(btn, true);
-      note.textContent = "";
-      A.sendMessage(text).then(function (row) {
-        inbox.push(row || { from_owner: false, body: text, created_at: new Date().toISOString() });
-        ta.value = "";
-        drawInbox();
-      }, function (err) {
-        note.textContent = err.message;
-      }).then(function () { busy(btn, false); });
-    });
-    box.appendChild(form);
+    box.appendChild(el("h3", "tk-new-h", "پیام تازه"));
+    box.appendChild(messageForm("پیامت را بنویس…", "ارسال پیام", null));
+  }
+  function drawTicket(box, m) {
+    var back = el("button", "tk-back", "→ بازگشت به صندوق پیام");
+    back.type = "button";
+    back.addEventListener("click", function () { openTicketId = null; drawInbox(); });
+    box.appendChild(back);
+    var card = el("article", "tk-detail" + (m.from_owner ? " owner" : " mine"));
+    var head = el("div", "tk-detail-h");
+    head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "تیم ووف فارسی" : "پیام تو"));
+    head.appendChild(el("span", "", A.jdate(m.created_at)));
+    card.appendChild(head);
+    card.appendChild(el("h3", "tk-detail-title", ticketTitle(m)));
+    card.appendChild(el("div", "rpi-msg-b tk-detail-b", m.body));
+    box.appendChild(card);
+    box.appendChild(el("h3", "tk-new-h", "پاسخ"));
+    box.appendChild(messageForm("پاسخت را بنویس…", "ارسال پاسخ", function (saved) {
+      openTicketId = saved.id; drawInbox();
+    }));
+  }
+  function openTicket(m) {
+    openTicketId = m.id;
+    drawInbox();
+    if (!m.from_owner || m.read_at || !A.markMessageRead) return;
+    A.markMessageRead(m.id).then(function () {
+      m.read_at = new Date().toISOString();
+      drawInboxBadge();
+    }, function () { /* badge stays until the server confirms */ });
   }
   function openInbox() {
+    /* listing tickets must not read them; only opening one does */
     drawInbox();
-    if (!inbox || !unreadInbox()) return;
-    A.markMessagesRead().then(function () {
-      inbox.forEach(function (m) { if (m.from_owner) m.read_at = m.read_at || new Date().toISOString(); });
-      drawInboxBadge();
-    }, function () { /* the badge stays; reading still worked */ });
+    drawInboxBadge();
   }
   function drawReps() {
     var box = $("pn-reps");
