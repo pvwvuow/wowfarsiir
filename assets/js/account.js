@@ -601,10 +601,8 @@
     titleRow.appendChild(senderAvatar(th.first.from_owner, "tk-av"));
     var tMain = el("div", "tk-main");
     tMain.appendChild(el("h3", "tk-detail-title", senderName(th.first.from_owner)));
-    tMain.appendChild(el("span", "tk-date",
-      senderName(th.first.from_owner) + " · " + faNum(th.msgs.length) + " پیام · آخرین پیام از " +
-      senderName(th.last.from_owner) + ": " + msgWhen(th.last.created_at)));
     titleRow.appendChild(tMain);
+    titleRow.appendChild(el("span", "tk-meta", faNum(th.msgs.length) + " پیام · " + msgWhen(th.last.created_at)));
     if (th.unread) titleRow.appendChild(newBadge());
     box.appendChild(titleRow);
     var thread = el("div", "tk-thread");
