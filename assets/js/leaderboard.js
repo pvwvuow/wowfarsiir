@@ -42,6 +42,7 @@
       var li = el("li", "lb-row" + (u.rank <= 3 ? " r" + u.rank : "") + (u.username === me ? " me" : ""));
       li.title = handle(u) + " · " + faNum(u.helped) + " گزارش مفید از " + faNum(u.sent);
       li.appendChild(el("span", "lb-pos", faNum(u.rank)));
+      li.appendChild(A.avatarEl(u.name, u.avatar, "lb-av"));
       var nm = el("span", "lb-nm");
       nm.appendChild(el("b", "", u.name));
       var t = el("small", "", u.tier.name);
@@ -89,6 +90,7 @@
     function slot(u, place) {
       var s = el("div", "lbf-slot p" + place + (u ? "" : " empty") + (u && u.username === me ? " me" : ""));
       s.appendChild(el("i", "", faNum(place)));
+      if (u) s.appendChild(A.avatarEl(u.name, u.avatar, "lb-av lg"));
       s.appendChild(el("b", "", u ? u.name : "جای خالی"));
       var t = el("small", "", u ? u.tier.name : "\u00a0");
       if (u) t.style.color = u.tier.color;
@@ -101,8 +103,11 @@
       var tr = el("tr", u.username === me ? "me" : "");
       tr.appendChild(el("td", "r", faNum(u.rank)));
       var nm = el("td", "nm");
-      nm.appendChild(el("b", "", u.name));
-      nm.appendChild(el("small", "", handle(u)));
+      nm.appendChild(A.avatarEl(u.name, u.avatar, "lb-av"));
+      var nmt = el("span", "lb-nmt");
+      nmt.appendChild(el("b", "", u.name));
+      nmt.appendChild(el("small", "", handle(u)));
+      nm.appendChild(nmt);
       tr.appendChild(nm);
       var t = el("td", "n hide"), ts = el("span", "t", u.tier.name);
       ts.style.color = u.tier.color;

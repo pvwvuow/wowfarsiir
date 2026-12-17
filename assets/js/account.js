@@ -233,6 +233,8 @@
       x.thread.forEach(function (m) {
         var row = el("div", "rpi-msg" + (m.from_owner ? " owner" : " mine"));
         var head = el("div", "rpi-msg-h");
+        head.appendChild(A.avatarEl(m.from_owner ? "ت" : (A.session() && (A.session().name || A.session().username)),
+          m.from_owner ? "" : myAvatar, "tk-av sm"));
         head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "پاسخ تیم ووف فارسی" : "پیام تو"));
         head.appendChild(el("span", "", A.jdate(m.created_at)));
         row.appendChild(head);
@@ -350,6 +352,8 @@
       var item = el("button", "tk-item" + (unread ? " unread" : ""));
       item.type = "button";
       item.setAttribute("aria-label", "باز کردن پیام: " + ticketTitle(m));
+      item.appendChild(A.avatarEl(m.from_owner ? "ت" : (A.session() && (A.session().name || A.session().username)),
+        m.from_owner ? "" : myAvatar, "tk-av"));
       var main = el("span", "tk-main");
       var top = el("span", "tk-top");
       top.appendChild(el("span", "tk-who", m.from_owner ? "تیم ووف فارسی" : "پیام تو"));
@@ -374,6 +378,8 @@
     box.appendChild(back);
     var card = el("article", "tk-detail" + (m.from_owner ? " owner" : " mine"));
     var head = el("div", "tk-detail-h");
+    head.appendChild(A.avatarEl(m.from_owner ? "ت" : (A.session() && (A.session().name || A.session().username)),
+      m.from_owner ? "" : myAvatar, "tk-av sm"));
     head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "تیم ووف فارسی" : "پیام تو"));
     head.appendChild(el("span", "", A.jdate(m.created_at)));
     card.appendChild(head);
@@ -417,10 +423,25 @@
   /* ------------------------------------------------------------ the panel */
   var loaded = null;
 
-  function who(name, username) {
+  var myAvatar = "";
+  function paintAvatar(name) {
+    var s = A.session();
+    var av = $("pn-av");
+    av.textContent = "";
+    av.appendChild(A.avatarEl(name || (s && (s.name || s.username)), myAvatar, "pn-av-in"));
+    var prev = $("av-prev");
+    if (prev) {
+      prev.textContent = "";
+      prev.appendChild(A.avatarEl(name || (s && (s.name || s.username)), myAvatar, "pn-av-in"));
+    }
+    var del = $("av-del");
+    if (del) del.classList.toggle("ac-hide", !myAvatar);
+  }
+  function who(name, username, avatar) {
+    if (avatar != null) myAvatar = A.validAvatar(avatar);
     $("pn-name").textContent = name || username;
     $("pn-user").textContent = "@" + username;
-    $("pn-av").textContent = A.initial(name || username);
+    paintAvatar(name || username);
     $("pn-hello").textContent = "سلام، " + (name || username);
   }
 
@@ -432,7 +453,7 @@
     if (loaded === s.uid) return;
     loaded = s.uid;
     msg("pn-msg", "");
-    who(s.name, s.username);
+    who(s.name, s.username, s.avatar);
     go(paneFromHash(), false);
 
     Promise.all([A.profile(), A.myReports(), A.credits(),
@@ -441,7 +462,7 @@
     ]).then(function (res) {
       var p = res[0], reps = res[1] || [], by = res[2] || {}, replies = res[3];
       inbox = res[4];
-      who(p.display_name, p.username);
+      who(p.display_name, p.username, p.avatar);
       $("pn-join").textContent = "عضو از " + A.jdate(p.created_at);
       $("set-name").value = p.display_name;
       $("set-board").checked = !!p.show_on_board;
@@ -561,6 +582,58 @@
       paint();
       msg("set-msg", "✓ ذخیره شد.", "ok");
     }, function (err) { msg("set-msg", err.message, "err"); }).then(function () { busy(btn, false); });
+  });
+
+  /* avatar upload: validate type/size, centre-crop square, shrink to 256px
+     JPEG in the browser, then save on the user's own account only */
+  function avatarFromFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) return reject(new Error("عکسی انتخاب نشده."));
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return reject(new Error("فقط عکس JPG، PNG یا WebP قبول است."));
+      if (file.size > 5 * 1024 * 1024) return reject(new Error("عکس از ۵ مگابایت بزرگ‌تر است."));
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        if (side < 32) return reject(new Error("عکس خیلی کوچک است."));
+        var c = document.createElement("canvas");
+        c.width = c.height = 256;
+        c.getContext("2d").drawImage(img,
+          (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+        var q = 0.85, out = c.toDataURL("image/jpeg", q);
+        while (out.length > 90000 && q > 0.35) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+        if (out.length > 120000) return reject(new Error("عکس بعد از کوچک‌سازی هم بزرگ است؛ عکس ساده‌تری انتخاب کن."));
+        resolve(out);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("این فایل عکس خوانده نشد.")); };
+      img.src = url;
+    });
+  }
+  var avFile = $("av-file");
+  if (avFile) avFile.addEventListener("change", function () {
+    var file = avFile.files && avFile.files[0];
+    avFile.value = "";
+    if (!file) return;
+    msg("av-msg", "در حال آماده‌سازی عکس…");
+    avatarFromFile(file).then(function (dataUrl) {
+      myAvatar = dataUrl; paintAvatar();
+      return A.setAvatar(dataUrl);
+    }).then(function () {
+      msg("av-msg", "✓ آواتار ذخیره شد.", "ok");
+      drawInbox(); drawReps(); drawRecent();
+    }, function (err) {
+      var s = A.session(); myAvatar = (s && s.avatar) || ""; paintAvatar();
+      msg("av-msg", err.message, "err");
+    });
+  });
+  var avDel = $("av-del");
+  if (avDel) avDel.addEventListener("click", function () {
+    busy(avDel, true);
+    A.setAvatar("").then(function () {
+      myAvatar = ""; paintAvatar(); drawInbox(); drawReps(); drawRecent();
+      msg("av-msg", "آواتار حذف شد.", "ok");
+    }, function (err) { msg("av-msg", err.message, "err"); })
+      .then(function () { busy(avDel, false); });
   });
 
   $("pw-form").addEventListener("submit", function (e) {

@@ -84,6 +84,22 @@
   function cleanUser(u) { return String(u || "").trim().toLowerCase(); }
   function validUser(u) { return /^[a-z0-9_]{3,20}$/.test(cleanUser(u)); }
   function validPass(p) { return typeof p === "string" && p.length >= 8 && p.length <= 72; }
+  function validAvatar(v) {
+    return typeof v === "string" && v.length <= 120000 &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : "";
+  }
+  function avatarEl(name, avatar, cls) {
+    var s = el("span", cls || "wfacc-av");
+    var src = validAvatar(avatar);
+    if (src) {
+      var img = document.createElement("img");
+      img.src = src; img.alt = ""; img.loading = "lazy";
+      img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block";
+      img.onerror = function () { s.textContent = initial(name); };
+      s.appendChild(img);
+    } else s.textContent = initial(name);
+    return s;
+  }
   function initial(name) {
     var s = String(name || "?").trim();
     return s ? Array.from(s)[0].toUpperCase() : "?";
@@ -120,7 +136,8 @@
       exp: Date.now() + (Number(d.expires_in) || 3600) * 1000,
       uid: d.user.id,
       username: meta.username || String(d.user.email || "").split("@")[0],
-      name: meta.display_name || ""
+      name: meta.display_name || "",
+      avatar: validAvatar(meta.avatar)
     };
   }
   window.addEventListener("storage", function (e) {
@@ -183,6 +200,7 @@
         var s = fromAuth(d);
         if (!s) throw new Error(ERR.session);
         if (session && session.name && !s.name) s.name = session.name;
+        if (session && session.avatar && !s.avatar) s.avatar = session.avatar;
         write(s);
         return s.access;
       }, function (e) {
@@ -266,11 +284,18 @@
   /* ------------------------------------------------------------ data */
   function profile() {
     if (!session) return Promise.reject(new Error(ERR.session));
-    return rest("/profiles?select=username,display_name,show_on_board,created_at&id=eq." + encodeURIComponent(session.uid))
+    var base = "username,display_name,show_on_board,created_at";
+    return rest("/profiles?select=" + base + ",avatar_url&id=eq." + encodeURIComponent(session.uid))
+      .then(null, function () {
+        return rest("/profiles?select=" + base + "&id=eq." + encodeURIComponent(session.uid));
+      })
       .then(function (rows) {
         var p = rows && rows[0];
         if (!p) throw new Error("پروفایل این اکانت پیدا نشد.");
-        if (session && session.name !== p.display_name) { session.name = p.display_name; write(session); }
+        p.avatar = validAvatar(p.avatar_url) || (session && session.avatar) || "";
+        if (session && (session.name !== p.display_name || session.avatar !== p.avatar)) {
+          session.name = p.display_name; session.avatar = p.avatar; write(session);
+        }
         return p;
       });
   }
@@ -291,6 +316,24 @@
         if (p && session) { session.name = p.display_name; write(session); }
         return p;
       });
+  }
+  /* avatar: a small compressed data URL kept on the user's own auth metadata
+     (works with no extra table) and mirrored to profiles.avatar_url when that
+     column exists (supabase/wowfa_avatar.sql), so the leaderboard can show it.
+     Only the signed-in user's own account is ever touched: auth.uid() on the
+     server decides whose row/metadata changes. */
+  function setAvatar(dataUrl) {
+    if (!session) return Promise.reject(new Error(ERR.session));
+    var v = dataUrl ? validAvatar(dataUrl) : "";
+    if (dataUrl && !v) return Promise.reject(new Error("عکس آواتار معتبر نیست یا خیلی بزرگ است."));
+    return token().then(function (t) {
+      return http("/auth/v1/user", { method: "PUT", token: t, body: { data: { avatar: v || null } } });
+    }).then(function () {
+      if (session) { session.avatar = v; write(session); }
+      return rest("/profiles?id=eq." + encodeURIComponent(session.uid),
+        { method: "PATCH", body: { avatar_url: v || null }, prefer: "return=minimal" })
+        .then(function () { return v; }, function () { return v; });
+    });
   }
   function myReports() {
     return rest("/reports?select=id,kind,summary,build,created_at&order=created_at.desc&limit=500");
@@ -403,6 +446,7 @@
           if (!x || !x.username) return;
           var u = users[x.username] || (users[x.username] = {
             username: x.username, name: x.display_name || x.username, joined: x.joined,
+            avatar: validAvatar(x.avatar_url || x.avatar),
             sent: 0, helped: 0, fixes: 0, last: ""
           });
           if (!x.rid) return;
@@ -450,7 +494,7 @@
         ".wfacc-chip{display:inline-flex;align-items:center;gap:.5rem;margin-inline-start:.9rem;padding:.35rem .15rem;border-bottom:1px solid rgba(240,199,94,.35);color:#e9dfc6;font-size:13px;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}" +
         ".wfacc-chip:hover{border-bottom-color:#f0c75e;color:#f6e0a3}" +
         ".wfacc-chip.is-active{border-bottom-color:#f0c75e;color:#f0c75e}" +
-        ".wfacc-av{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid rgba(240,199,94,.6);background:#080b13;color:#f0c75e;font-weight:800;font-size:11px}" +
+        ".wfacc-av{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid rgba(240,199,94,.6);background:#080b13;color:#f0c75e;font-weight:800;font-size:11px;overflow:hidden;flex:none}" +
         ".wfacc-chip.out::before{content:\"\";width:4px;height:4px;background:#f0c75e;transform:rotate(45deg)}" +
         ".wfacc-chip .wfacc-nm{max-width:9rem;overflow:hidden;text-overflow:ellipsis}" +
         ".wfacc-unread{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #ff6b6b;border-radius:999px;background:#d92323;color:#fff;font-weight:800;font-size:11px;line-height:1;box-shadow:0 0 0 2px rgba(217,35,35,.25)}" +
@@ -469,7 +513,7 @@
     a.textContent = "";
     if (session) {
       var nm = session.name || session.username;
-      a.appendChild(el("span", "wfacc-av", initial(nm)));
+      a.appendChild(avatarEl(nm, session.avatar));
       a.appendChild(el("span", "wfacc-nm", nm));
       a.title = "پنل کاربری (@" + session.username + ")";
       /* unread inbox messages ride on the header chip, on every page */
@@ -515,6 +559,9 @@
     changePassword: changePassword,
     profile: profile,
     updateProfile: updateProfile,
+    setAvatar: setAvatar,
+    avatarEl: avatarEl,
+    validAvatar: validAvatar,
     myReports: myReports,
     addReport: addReport,
     dropReport: dropReport,
