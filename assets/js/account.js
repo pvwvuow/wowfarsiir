@@ -8,6 +8,19 @@
   if (!A) return;
   var el = A.el, faNum = A.faNum;
   var KIND = { bug: "باگ", wrong: "ترجمهٔ غلط", missing: "انگلیسی مانده", idea: "پیشنهاد", other: "سایر" };
+  var TEAM_NAME = "تیم ووفارسی";
+  function teamAvatar(cls) {
+    var s = el("span", (cls || "tk-av") + " team-av");
+    var img = document.createElement("img");
+    img.src = "assets/img/logo.webp"; img.alt = "لوگوی " + TEAM_NAME; img.loading = "lazy";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block";
+    img.onerror = function () { s.textContent = "و"; };
+    s.appendChild(img);
+    return s;
+  }
+  function senderAvatar(fromOwner, cls) {
+    return fromOwner ? teamAvatar(cls) : A.avatarEl(A.session() && (A.session().name || A.session().username), myAvatar, cls);
+  }
 
   function msg(id, text, cls) {
     var m = $(id);
@@ -233,9 +246,8 @@
       x.thread.forEach(function (m) {
         var row = el("div", "rpi-msg" + (m.from_owner ? " owner" : " mine"));
         var head = el("div", "rpi-msg-h");
-        head.appendChild(A.avatarEl(m.from_owner ? "ت" : (A.session() && (A.session().name || A.session().username)),
-          m.from_owner ? "" : myAvatar, "tk-av sm"));
-        head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "پاسخ تیم ووف فارسی" : "پیام تو"));
+        head.appendChild(senderAvatar(m.from_owner, "tk-av sm"));
+        head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "پاسخ تیم ووفارسی" : "پیام تو"));
         head.appendChild(el("span", "", A.jdate(m.created_at)));
         row.appendChild(head);
         row.appendChild(el("div", "rpi-msg-b", m.body));
@@ -338,7 +350,7 @@
   function ticketTitle(m) {
     var first = cleanBody(m).split(/\n/)[0].trim();
     if (first.length > 64) first = first.slice(0, 64).trim() + "…";
-    return first || (m.from_owner ? "پیام تیم ووف فارسی" : "پیام تو");
+    return first || (m.from_owner ? "پیام تیم ووفارسی" : "پیام تو");
   }
   function ticketPreview(m) {
     var text = cleanBody(m).replace(/\s+/g, " ").trim();
@@ -378,7 +390,7 @@
     if (!box) return;
     box.textContent = "";
     if (inbox === null) {
-      box.appendChild(el("p", "ac-empty", "صندوق پیام هنوز روشن نشده؛ به‌زودی همین‌جا پیام‌های تیم ووف فارسی را می‌بینی."));
+      box.appendChild(el("p", "ac-empty", "صندوق پیام هنوز روشن نشده؛ به‌زودی همین‌جا پیام‌های تیم ووفارسی را می‌بینی."));
       return;
     }
     var all = threads(), open = null;
@@ -387,18 +399,17 @@
     openTicketId = null;
     var list = el("div", "tk-list");
     if (!all.length) {
-      list.appendChild(el("p", "rpi-th-empty", "هنوز پیامی نداری. اگر حرفی با تیم ووف فارسی داری، پایین همین‌جا پیام تازه بفرست."));
+      list.appendChild(el("p", "rpi-th-empty", "هنوز پیامی نداری. اگر حرفی با تیم ووفارسی داری، پایین همین‌جا پیام تازه بفرست."));
     }
     all.forEach(function (th) {
       var m = th.last, unread = th.unread > 0;
       var item = el("button", "tk-item" + (unread ? " unread" : ""));
       item.type = "button";
       item.setAttribute("aria-label", "باز کردن تیکت: " + ticketTitle(th.first));
-      item.appendChild(A.avatarEl(m.from_owner ? "ت" : (A.session() && (A.session().name || A.session().username)),
-        m.from_owner ? "" : myAvatar, "tk-av"));
+      item.appendChild(senderAvatar(m.from_owner, "tk-av"));
       var main = el("span", "tk-main");
       var top = el("span", "tk-top");
-      top.appendChild(el("span", "tk-who", th.first.from_owner ? "تیم ووف فارسی" : "پیام تو"));
+      top.appendChild(el("span", "tk-who", th.first.from_owner ? "تیم ووفارسی" : "پیام تو"));
       top.appendChild(el("span", "tk-date", A.jdate(m.created_at)));
       main.appendChild(top);
       main.appendChild(el("span", "tk-title", ticketTitle(th.first)));
@@ -425,9 +436,8 @@
     th.msgs.forEach(function (m) {
       var card = el("article", "tk-detail" + (m.from_owner ? " owner" : " mine"));
       var head = el("div", "tk-detail-h");
-      head.appendChild(A.avatarEl(m.from_owner ? "ت" : (A.session() && (A.session().name || A.session().username)),
-        m.from_owner ? "" : myAvatar, "tk-av sm"));
-      head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "تیم ووف فارسی" : "پیام تو"));
+      head.appendChild(senderAvatar(m.from_owner, "tk-av sm"));
+      head.appendChild(el("span", "rpi-msg-who", m.from_owner ? "تیم ووفارسی" : "پیام تو"));
       head.appendChild(el("span", "", A.jdate(m.created_at)));
       card.appendChild(head);
       card.appendChild(el("div", "rpi-msg-b tk-detail-b", cleanBody(m)));
