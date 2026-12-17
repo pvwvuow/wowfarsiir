@@ -315,36 +315,45 @@
     return hit ? "t:" + hit[1] : null;
   }
   function threads() {
-    var list = [], byKey = {}, legacy = null, seen = {};
+    var list = [], byKey = {}, legacy = null, seen = {}, seenBody = {};
     (inbox || []).slice().sort(function (a, b) {
-      return String(a.created_at).localeCompare(String(b.created_at));
+      return String(a.created_at).localeCompare(String(b.created_at)) ||
+        String(a.id).localeCompare(String(b.id));
     }).forEach(function (m) {
-      /* never render the same row twice: same id, or an exact duplicate row */
-      var dupKey = m.id != null ? "id:" + m.id
-        : "row:" + !!m.from_owner + "|" + m.created_at + "|" + cleanBody(m);
-      if (seen[dupKey]) return;
-      seen[dupKey] = 1;
+      if (m.id != null && seen["id:" + m.id]) return;
+      if (m.id != null) seen["id:" + m.id] = 1;
       var key = threadKeyOf(m);
+      /* same text arriving once as team and once as user (double-send bug):
+         keep only the first, chronological original */
+      var bodyKey = (key || "legacy") + "|" + cleanBody(m).trim();
+      var prev = seenBody[bodyKey];
+      if (prev && prev.from_owner !== m.from_owner &&
+          Math.abs(new Date(m.created_at) - new Date(prev.created_at)) < 600000) return;
+      if (!prev) seenBody[bodyKey] = m;
       if (!key) {
-        if (m.from_owner || !legacy) {
-          legacy = { key: "legacy:" + m.id, msgs: [] };
+        /* legacy rows had no tickets: one chronological conversation, replies
+           stay below the first message instead of splitting into new tickets */
+        if (!legacy) {
+          legacy = { key: "legacy:all", msgs: [] };
           list.push(legacy);
-          byKey["t:legacy" + String(m.id).replace(/[^A-Za-z0-9_-]/g, "")] = legacy;
         }
+        byKey["t:legacy" + String(m.id).replace(/[^A-Za-z0-9_-]/g, "")] = legacy;
         legacy.msgs.push(m);
         return;
       }
       var th = byKey[key];
       if (!th) { th = byKey[key] = { key: key, msgs: [] }; list.push(th); }
       th.msgs.push(m);
-      legacy = null;
     });
     list.forEach(function (th) {
+      th.msgs.sort(function (a, b) {
+        return String(a.created_at).localeCompare(String(b.created_at)) ||
+          String(a.id).localeCompare(String(b.id));
+      });
       th.first = th.msgs[0];
       th.last = th.msgs[th.msgs.length - 1];
       th.unread = th.msgs.filter(function (m) { return m.from_owner && !m.read_at; }).length;
-      /* list/detail identity = whoever sent the FIRST message of the thread:
-         team-started shows team logo/name, user-started shows user avatar/name. */
+      /* identity = whoever sent the FIRST message of the thread */
       th.fromTeam = !!th.first.from_owner;
     });
     return list.sort(function (a, b) {

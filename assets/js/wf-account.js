@@ -90,14 +90,15 @@
   }
   function avatarEl(name, avatar, cls) {
     var s = el("span", cls || "wfacc-av");
-    var src = validAvatar(avatar);
-    if (src) {
-      var img = document.createElement("img");
-      img.src = src; img.alt = ""; img.loading = "lazy";
-      img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block";
-      img.onerror = function () { s.textContent = initial(name); };
-      s.appendChild(img);
-    } else s.textContent = initial(name);
+    var img = document.createElement("img");
+    img.src = validAvatar(avatar) || (BASE + "assets/img/default-avatar.svg");
+    img.alt = ""; img.loading = "lazy";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block";
+    img.onerror = function () {
+      if (img.src.indexOf("default-avatar.svg") < 0) img.src = BASE + "assets/img/default-avatar.svg";
+      else { s.textContent = initial(name); }
+    };
+    s.appendChild(img);
     return s;
   }
   function initial(name) {
