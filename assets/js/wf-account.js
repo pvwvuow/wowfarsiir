@@ -293,6 +293,12 @@
         var p = rows && rows[0];
         if (!p) throw new Error("پروفایل این اکانت پیدا نشد.");
         p.avatar = validAvatar(p.avatar_url) || (session && session.avatar) || "";
+        /* avatar uploaded before the avatar_url column existed: mirror it now */
+        if (!validAvatar(p.avatar_url) && p.avatar && session) {
+          rest("/profiles?id=eq." + encodeURIComponent(session.uid),
+            { method: "PATCH", body: { avatar_url: p.avatar }, prefer: "return=minimal" })
+            .then(function () {}, function () {});
+        }
         if (session && (session.name !== p.display_name || session.avatar !== p.avatar)) {
           session.name = p.display_name; session.avatar = p.avatar; write(session);
         }
@@ -446,7 +452,8 @@
           if (!x || !x.username) return;
           var u = users[x.username] || (users[x.username] = {
             username: x.username, name: x.display_name || x.username, joined: x.joined,
-            avatar: validAvatar(x.avatar_url || x.avatar),
+            avatar: validAvatar(x.avatar_url || x.avatar) ||
+              (session && x.username === session.username ? validAvatar(session.avatar) : ""),
             sent: 0, helped: 0, fixes: 0, last: ""
           });
           if (!x.rid) return;
