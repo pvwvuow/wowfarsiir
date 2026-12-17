@@ -600,7 +600,7 @@
     var titleRow = el("div", "tk-title-row");
     titleRow.appendChild(senderAvatar(th.first.from_owner, "tk-av"));
     var tMain = el("div", "tk-main");
-    tMain.appendChild(el("h3", "tk-detail-title", ticketTitle(th.first)));
+    tMain.appendChild(el("h3", "tk-detail-title", senderName(th.first.from_owner)));
     tMain.appendChild(el("span", "tk-date",
       senderName(th.first.from_owner) + " · " + faNum(th.msgs.length) + " پیام · آخرین پیام از " +
       senderName(th.last.from_owner) + ": " + msgWhen(th.last.created_at)));
