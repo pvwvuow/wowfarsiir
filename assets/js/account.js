@@ -270,10 +270,12 @@
     foot.appendChild(btn);
     foot.appendChild(note);
     form.appendChild(foot);
+    var sending = false;
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var text = ta.value.trim();
-      if (!text || btn.disabled) return;
+      if (!text || sending) return;
+      sending = true;
       busy(btn, true);
       note.textContent = "";
       A.sendReply(x.r.id, text).then(function (row) {
@@ -303,7 +305,7 @@
      following player messages belong to it until the next owner message. */
   var inbox = null;
   var inboxLoading = true, inboxError = "";
-  var inboxQuery = "", inboxFilter = "all", inboxSort = "new", inboxShown = 20;
+  var inboxQuery = "", inboxShown = 20;
   var freshIds = {};
   var myAvatar = "";
   var THREAD_RE = /^\[\[wf-thread:([A-Za-z0-9_-]{1,64})\]\]\n?/;
@@ -313,8 +315,13 @@
     return hit ? "t:" + hit[1] : null;
   }
   function threads() {
-    var list = [], byKey = {}, legacy = null;
+    var list = [], byKey = {}, legacy = null, seen = {};
     (inbox || []).forEach(function (m) {
+      /* never render the same row twice: same id, or an exact duplicate row */
+      var dupKey = m.id != null ? "id:" + m.id
+        : "row:" + !!m.from_owner + "|" + m.created_at + "|" + cleanBody(m);
+      if (seen[dupKey]) return;
+      seen[dupKey] = 1;
       var key = threadKeyOf(m);
       if (!key) {
         if (m.from_owner || !legacy) {
@@ -334,6 +341,10 @@
       th.first = th.msgs[0];
       th.last = th.msgs[th.msgs.length - 1];
       th.unread = th.msgs.filter(function (m) { return m.from_owner && !m.read_at; }).length;
+      /* inbox threads are conversations WITH the team: list/detail identity is
+         always the team, even when the user's reply is the latest message.
+         Using th.last here made a team message look sent by the user. */
+      th.fromTeam = th.msgs.some(function (m) { return m.from_owner; });
     });
     return list.sort(function (a, b) {
       return String(b.last.created_at).localeCompare(String(a.last.created_at));
@@ -419,12 +430,13 @@
       A.sendMessage("[[wf-thread:" + tid + "]]\n" + text).then(function (row) {
         var saved = row || { id: "local-" + Date.now(), from_owner: false,
           body: "[[wf-thread:" + tid + "]]\n" + text, created_at: new Date().toISOString() };
-        inbox.push(saved); ta.value = "";
+        if (!inbox.some(function (m) { return saved.id != null && m.id === saved.id; })) inbox.push(saved);
+        ta.value = "";
         try { localStorage.removeItem(draftKey); } catch (e2) {}
         note.textContent = "✓ ارسال شد";
         if (after) after(saved, tid); else drawInbox();
       }, function (err) { note.textContent = err.message; })
-        .then(function () { busy(btn, false); sync(); });
+        .then(function () { sending = false; busy(btn, false); sync(); });
     });
     return form;
   }
@@ -443,27 +455,6 @@
       if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
     });
     bar.appendChild(search);
-    var filters = el("div", "tk-filters");
-    filters.setAttribute("role", "group");
-    filters.setAttribute("aria-label", "فیلتر پیام‌ها");
-    [["all","همه"],["unread","خوانده‌نشده"],["team","تیم ووفارسی"],["mine","پیام‌های من"]].forEach(function (f) {
-      var b = el("button", "tk-filter" + (inboxFilter === f[0] ? " on" : ""), f[1]);
-      b.type = "button";
-      b.setAttribute("aria-pressed", inboxFilter === f[0] ? "true" : "false");
-      b.addEventListener("click", function () { inboxFilter = f[0]; inboxShown = 20; drawInbox(); });
-      filters.appendChild(b);
-    });
-    bar.appendChild(filters);
-    var sort = document.createElement("select");
-    sort.className = "tk-sort";
-    sort.setAttribute("aria-label", "مرتب‌سازی پیام‌ها");
-    [["new","جدیدترین اول"],["old","قدیمی‌ترین اول"],["unread","خوانده‌نشده اول"]].forEach(function (o) {
-      var op = document.createElement("option");
-      op.value = o[0]; op.textContent = o[1]; op.selected = inboxSort === o[0];
-      sort.appendChild(op);
-    });
-    sort.addEventListener("change", function () { inboxSort = sort.value; drawInbox(); });
-    bar.appendChild(sort);
     if (unreadInbox()) {
       var readAll = el("button", "tk-readall", "همه خوانده شد");
       readAll.type = "button";
@@ -476,7 +467,9 @@
       });
       bar.appendChild(readAll);
     }
-    var refresh = el("button", "tk-refresh", "تازه‌سازی");
+    var refresh = el("button", "tk-refresh", "↻");
+    refresh.title = "تازه‌سازی";
+    refresh.setAttribute("aria-label", "تازه‌سازی صندوق پیام");
     refresh.type = "button";
     refresh.addEventListener("click", function () { reloadInbox(); });
     bar.appendChild(refresh);
@@ -524,19 +517,11 @@
       (unreadInbox() ? " · " + faNum(unreadInbox()) + " پیام خوانده‌نشده در " + faNum(unreadThreads) + " گفتگو" : " · همه خوانده شده")));
     var q = inboxQuery.trim().toLowerCase();
     var list0 = all.filter(function (th) {
-      if (inboxFilter === "unread" && !th.unread) return false;
-      if (inboxFilter === "team" && !th.msgs.some(function (m) { return m.from_owner; })) return false;
-      if (inboxFilter === "mine" && th.last.from_owner) return false;
       if (!q) return true;
       return th.msgs.some(function (m) {
         return cleanBody(m).toLowerCase().indexOf(q) >= 0 ||
           senderName(m.from_owner).toLowerCase().indexOf(q) >= 0;
       });
-    });
-    if (inboxSort === "old") list0.reverse();
-    if (inboxSort === "unread") list0.sort(function (a, b) {
-      return (b.unread > 0) - (a.unread > 0) ||
-        String(b.last.created_at).localeCompare(String(a.last.created_at));
     });
     var list = el("div", "tk-list");
     list.setAttribute("role", "list");
@@ -544,7 +529,7 @@
       list.appendChild(el("p", "rpi-th-empty tk-empty", "هنوز پیامی نداری. اگر حرفی با تیم ووفارسی داری، پایین همین‌جا پیام تازه بفرست."));
     } else if (!list0.length) {
       list.appendChild(el("p", "rpi-th-empty tk-empty",
-        inboxFilter === "unread" && !q ? "پیام خوانده‌نشده‌ای نداری. 🎉" : "پیامی با این جستجو یا فیلتر پیدا نشد."));
+        "پیامی با این جستجو پیدا نشد."));
     }
     list0.slice(0, inboxShown).forEach(function (th) {
       var m = th.last, unread = th.unread > 0;
@@ -553,20 +538,27 @@
       item.setAttribute("role", "listitem");
       item.setAttribute("aria-label",
         (unread ? faNum(th.unread) + " پیام جدید. " : "") +
-        "باز کردن گفتگو با " + senderName(m.from_owner) + ": " + ticketTitle(th.first));
-      item.appendChild(senderAvatar(m.from_owner, "tk-av"));
+        "باز کردن گفتگو با " + TEAM_NAME + ": " + ticketTitle(th.first));
+      item.appendChild(teamAvatar("tk-av"));
       var main = el("span", "tk-main");
       var top = el("span", "tk-top");
-      top.appendChild(el("span", "tk-who", senderName(m.from_owner)));
+      top.appendChild(el("span", "tk-who", TEAM_NAME));
       if (unread) top.appendChild(newBadge());
       var date = el("span", "tk-date", msgWhen(m.created_at));
       date.title = A.jdate(m.created_at);
       top.appendChild(date);
       main.appendChild(top);
       main.appendChild(el("span", "tk-title", ticketTitle(th.first)));
-      main.appendChild(el("span", "tk-preview",
-        (m.from_owner ? "" : "تو: ") + ticketPreview(m) +
-        (th.msgs.length > 1 ? "  ·  " + faNum(th.msgs.length) + " پیام" : "")));
+      /* preview names who sent the latest message; skip it when it would just
+         repeat the title (single-message thread looked sent twice) */
+      if (ticketPreview(m) !== ticketTitle(th.first)) {
+        main.appendChild(el("span", "tk-preview",
+          (m.from_owner ? TEAM_NAME + ": " : "تو: ") + ticketPreview(m) +
+          (th.msgs.length > 1 ? "  ·  " + faNum(th.msgs.length) + " پیام" : "")));
+      } else if (th.msgs.length > 1) {
+        main.appendChild(el("span", "tk-preview",
+          (m.from_owner ? TEAM_NAME : "تو") + "  ·  " + faNum(th.msgs.length) + " پیام"));
+      }
       item.appendChild(main);
       if (unread) {
         var badge = el("span", "tk-badge", th.unread > 99 ? faNum(99) + "+" : faNum(th.unread));
@@ -596,11 +588,12 @@
     back.addEventListener("click", function () { openTicketId = null; freshIds = {}; drawInbox(); });
     box.appendChild(back);
     var titleRow = el("div", "tk-title-row");
-    titleRow.appendChild(senderAvatar(th.last.from_owner, "tk-av"));
+    titleRow.appendChild(teamAvatar("tk-av"));
     var tMain = el("div", "tk-main");
     tMain.appendChild(el("h3", "tk-detail-title", ticketTitle(th.first)));
     tMain.appendChild(el("span", "tk-date",
-      senderName(th.last.from_owner) + " · " + faNum(th.msgs.length) + " پیام · آخرین: " + msgWhen(th.last.created_at)));
+      TEAM_NAME + " · " + faNum(th.msgs.length) + " پیام · آخرین پیام از " +
+      senderName(th.last.from_owner) + ": " + msgWhen(th.last.created_at)));
     titleRow.appendChild(tMain);
     if (th.unread) titleRow.appendChild(newBadge());
     box.appendChild(titleRow);
