@@ -465,3 +465,39 @@ html body .cm-name,html body .cm-n{font-size:.82rem;color:var(--parch-dim)}
 
 .tk-thread{display:flex;flex-direction:column;gap:.7rem;margin:.6rem 0 1rem}
 .tk-thread .tk-detail{margin:0}
+
+/* standard inbox: toolbar, NEW badge, states */
+.tk-tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem}
+.tk-search{flex:1 1 180px;min-width:0;font:inherit;font-size:.85rem;color:var(--parch);background:rgba(0,0,0,.25);border:1px solid rgba(240,199,94,.3);padding:.5rem .7rem}
+.tk-search:focus-visible,.tk-sort:focus-visible{outline:2px solid rgba(240,199,94,.7);outline-offset:1px}
+.tk-filters{display:flex;flex-wrap:wrap;gap:.35rem}
+.tk-filter,.tk-sort,.tk-readall,.tk-refresh{font:inherit;font-size:.75rem;font-weight:700;color:var(--parch-dim);background:transparent;border:1px solid rgba(240,199,94,.3);padding:.45rem .65rem;cursor:pointer}
+.tk-filter.on{color:#111;background:#f0c75e;border-color:#f0c75e}
+.tk-filter:hover,.tk-readall:hover,.tk-refresh:hover{border-color:rgba(240,199,94,.65);color:var(--parch)}
+.tk-sort{background:#0b0f1a}
+.tk-summary{font-size:.75rem;color:var(--mut);margin:.1rem 0 .6rem}
+.tk-new{display:inline-block;background:#d92323;color:#fff;font-size:.62rem;font-weight:900;line-height:1.6;padding:0 .45rem;border-radius:999px !important;letter-spacing:.02em;flex:none}
+.tk-item.unread .tk-title{color:#fff}
+.tk-item.unread .tk-preview{color:var(--parch);font-weight:700}
+.tk-item.unread .tk-who{color:#ffb3ab}
+.tk-title-row{display:flex;align-items:center;gap:.7rem;margin:.2rem 0 .6rem}
+.tk-title-row .tk-detail-title{margin:0}
+.tk-detail.is-new{border-inline-start:3px solid #d92323;background:rgba(217,35,35,.05)}
+.tk-detail-h{align-items:center}
+.tk-empty{text-align:center;padding:1.2rem .8rem}
+.tk-loading{opacity:.75}
+.tk-more{margin-top:.7rem}
+.tk-form-foot{align-items:center;gap:.6rem;flex-wrap:wrap}
+.tk-count{font-size:.68rem;color:var(--mut);direction:ltr}
+.tk-hint{font-size:.68rem;color:var(--mut)}
+.tk-form textarea:focus-visible{outline:2px solid rgba(240,199,94,.7);outline-offset:1px}
+.tk-form button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:560px){
+  .tk-tools{gap:.4rem}
+  .tk-search{flex-basis:100%}
+  .tk-filters{order:2}
+  .tk-sort{order:3}
+  .tk-hint{display:none}
+  .tk-item{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.tk-item,.tk-filter{transition:none}}
