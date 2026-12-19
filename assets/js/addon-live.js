@@ -62,3 +62,45 @@
     })
     .catch(function () { /* offline or rate limited: the cache / fallback stays */ });
 })();
+
+/* wowfarsi - Polestar Farsi: newest published build, read live from GitHub
+   (pvwvuow/polestar-farsi releases, tags v*), same pattern as WoWFA above.
+   Until the first release exists the static fallback ("به‌زودی" + CurseForge
+   project link) stays; every later release shows here by itself. */
+(function () {
+  'use strict';
+  var API = 'https://api.github.com/repos/pvwvuow/polestar-farsi/releases?per_page=20';
+  var KEY = 'pf-addon-release-v1';
+  var MAX_AGE = 10 * 60 * 1000;
+  function $(id) { return document.getElementById(id); }
+  if (!$('pf-ver')) return;
+  function render(x) {
+    if (!x) return;
+    if ($('pf-ver') && x.ver) $('pf-ver').textContent = x.ver;
+    if ($('pf-date') && x.date) {
+      try { $('pf-date').textContent = '· منتشرشده در ' + new Date(x.date).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { /* keep fallback */ }
+    }
+    if ($('pf-dl') && x.zip) $('pf-dl').href = x.zip;
+  }
+  var cached = null;
+  try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { cached = null; }
+  if (cached && cached.x) render(cached.x);
+  if (cached && cached.t && Date.now() - cached.t < MAX_AGE) return;
+  if (!window.fetch) return;
+  fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (list) {
+      if (!Array.isArray(list)) return;
+      var r = null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && !list[i].draft && /^v\d/.test(list[i].tag_name || '')) { r = list[i]; break; }
+      }
+      if (!r) return;
+      var zip = null;
+      (r.assets || []).forEach(function (a) { if (!zip && /\.zip$/i.test(a.name || '')) zip = a; });
+      var x = { ver: String(r.tag_name).replace(/^v/, ''), date: r.published_at, zip: zip ? zip.browser_download_url : r.html_url };
+      render(x);
+      try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), x: x })); } catch (e) { /* private mode */ }
+    })
+    .catch(function () { /* offline, rate limited or repo not public yet: fallback stays */ });
+})();
