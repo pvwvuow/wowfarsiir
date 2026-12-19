@@ -43,6 +43,30 @@
 .ao-meta{margin-top:.6rem;font-size:.75rem;line-height:1.9;color:var(--mut)}
 .ao-body .ad-btns{justify-content:flex-start;margin-top:1.2rem}
 @media(max-width:640px){.ao-item{grid-template-columns:1fr;gap:1.2rem;text-align:center}.ao-media{max-width:15rem;margin:0 auto}.ao-body .ad-btns{justify-content:center}}
+
+/* layout: main column + right sidebar (other add-ons); RTL: grid column 1 is the right side */
+.ad-layout{display:grid;grid-template-columns:19rem minmax(0,46rem);gap:2rem;align-items:start;justify-content:center}
+.ad-layout>.ad-wrap{grid-column:2;grid-row:1;margin:0;min-width:0}
+.ad-layout>.ao{grid-column:1;grid-row:1;margin-top:0;position:sticky;top:6.5rem;max-height:calc(100vh - 7.5rem);overflow-y:auto;scrollbar-width:thin;padding-inline:.2rem}
+.ad-layout .ao-title small{margin-top:.3rem}
+.ad-layout .ao-item{grid-template-columns:1fr;gap:1rem;padding:1.3rem .9rem;text-align:center;scroll-margin-top:7rem}
+.ad-layout .ao-media{max-width:8.5rem;margin:0 auto}
+.ad-layout .ao-body h3{font-size:1.05rem}
+.ad-layout .ao-txt{font-size:.8rem;line-height:1.95}
+.ad-layout .ao-body .ad-btns{justify-content:center;flex-wrap:wrap}
+@media(max-width:1080px){
+.ad-layout{grid-template-columns:minmax(0,46rem)}
+.ad-layout>.ad-wrap{grid-column:1}
+.ad-layout>.ao{grid-column:1;grid-row:2;position:static;max-height:none;overflow:visible;margin-top:3rem}
+.ad-layout .ao-item{grid-template-columns:13.5rem 1fr;gap:1.8rem;padding:1.8rem 1.3rem;text-align:start}
+.ad-layout .ao-media{max-width:none;margin:0}
+.ad-layout .ao-body .ad-btns{justify-content:flex-start}
+}
+@media(max-width:640px){
+.ad-layout .ao-item{grid-template-columns:1fr;gap:1.2rem;text-align:center}
+.ad-layout .ao-media{max-width:15rem;margin:0 auto}
+.ad-layout .ao-body .ad-btns{justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -82,6 +106,7 @@
     <p class="sect-en font-cinzel" dir="ltr">WoWFA · WoW Forever Addon</p>
   </div>
 
+  <div class="ad-layout">
   <div class="ad-wrap">
     <p class="ad-lead reveal"><b class="font-cinzel" dir="ltr">WoWFA</b> افزونهٔ پروژهٔ wowfarsi برای <span class="font-cinzel" dir="ltr">WoW Forever</span> است و بازی را <b>مستقیم داخل خود بازی</b> فارسی می‌کند: کوئست‌ها، اسم NPCها و منطقه‌ها، اسپل‌ها و تلنت‌ها، همان‌جا که متن انگلیسی را می‌بینی.</p>
 
@@ -167,8 +192,14 @@ Still English
       <p>متن انگلیسی یا اسم اشتباه دیدی؟ در بازی <b dir="ltr">/wowfa</b> ← «وضعیت» ← «انتخاب متن گزارش» را بزن و متن را در <a href="report.html">صفحهٔ گزارش باگ</a> بفرست؛ برای یک NPC هم رویش تارگت کن و <b dir="ltr">/wowfa target</b> را بزن. داده از <a href="https://foreverdb.net" target="_blank" rel="noopener">Data from ForeverDB.net</a>.</p>
     </div>
 
-    <!-- other add-ons by the project -->
-    <div class="ao" id="more-addons">
+    <!-- notes -->
+    <div class="ad-note reveal">
+      <p>پروژهٔ wowfarsi هواداری و غیرتجاری است و هیچ‌چیزش پشت پرداخت قفل نیست. محتوای ترجمه متعلق به همین پروژه است (<span class="font-cinzel" dir="ltr">All Rights Reserved, credit required</span>) و استفادهٔ عمومی از آن فقط با ذکر منبع مجاز است. <span class="font-cinzel" dir="ltr">World of Warcraft</span> متعلق به <span class="font-cinzel" dir="ltr">Blizzard Entertainment</span> است و این پروژه وابستگی رسمی به آن ندارد.</p>
+    </div>
+  </div>
+
+    <!-- other add-ons by the project: right sidebar beside the main column -->
+    <aside class="ao" id="more-addons" aria-label="افزونه‌های دیگر">
       <p class="ao-title reveal"><span class="ad-hero-label">افزونه‌های دیگر</span><small class="font-cinzel" dir="ltr">More add-ons</small></p>
 
       <article class="ao-item reveal" id="polestar-farsi">
@@ -210,12 +241,7 @@ Still English
           <div class="ad-btns"><a class="btn btn-medallion" href="https://www.curseforge.com/projects/1841884" target="_blank" rel="noopener">CurseForge</a></div>
         </div>
       </article>
-    </div>
-
-    <!-- notes -->
-    <div class="ad-note reveal">
-      <p>پروژهٔ wowfarsi هواداری و غیرتجاری است و هیچ‌چیزش پشت پرداخت قفل نیست. محتوای ترجمه متعلق به همین پروژه است (<span class="font-cinzel" dir="ltr">All Rights Reserved, credit required</span>) و استفادهٔ عمومی از آن فقط با ذکر منبع مجاز است. <span class="font-cinzel" dir="ltr">World of Warcraft</span> متعلق به <span class="font-cinzel" dir="ltr">Blizzard Entertainment</span> است و این پروژه وابستگی رسمی به آن ندارد.</p>
-    </div>
+    </aside>
   </div>
 </section>
 </main>
