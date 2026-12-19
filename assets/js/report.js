@@ -1,6 +1,8 @@
 /* WoWFA report page (wowfarsi.ir/report).
    Sending needs no account: the report is POSTed from the browser to a ntfy.sh
-   inbox topic (no login, CORS open). The wowheadFA bot (tools/wowfa_reports.py,
+   inbox topic (no login, CORS open), via our Cloudflare Worker proxy first
+   (ntfy.sh itself is unreachable/filtered for many Iranian users, which silently
+   stopped reports after 16 Dec 2026); direct ntfy is the fallback. The wowheadFA bot (tools/wowfa_reports.py,
    every 30 min) reads the inbox and saves each report in
    pvwvuow/wowheadFA data/wowfa_reports/. ntfy keeps messages 12 h, so the bot
    always sees them. Long reports go as numbered parts (ntfy message limit 4 KB).
@@ -13,7 +15,8 @@
    docs/credits.json and shows in the player's panel and on the leaderboard. */
 (function () {
   "use strict";
-  var INBOX = "https://ntfy.sh/wowfarsi-rep-q7m3x9k2v8";
+  var INBOXES = ["https://guitarking-sheet.pvwvuow.workers.dev/wowfa-report",
+                 "https://ntfy.sh/wowfarsi-rep-q7m3x9k2v8"];
   var REPO = "https://github.com/pvwvuow/wowfarsi-addon/issues/new";
   var PART = 3000, MAX_PARTS = 40, DAY_MAX = 15, MAX_URL = 7000;
   var KIND = { bug: "Bug", wrong: "Wrong translation", missing: "Not translated", idea: "Idea", other: "Other" };
@@ -105,14 +108,17 @@
     return s;
   }
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-  function postPart(text, tries) {
-    return fetch(INBOX, { method: "POST", body: text, mode: "cors", cache: "no-store" })
+  function postPart(text, tries, at) {
+    at = at || 0;
+    return fetch(INBOXES[at], { method: "POST", body: text, mode: "cors", cache: "no-store" })
       .then(function (r) {
         if (r.ok) return true;
-        if (r.status === 429 && tries > 0) return wait(6000).then(function () { return postPart(text, tries - 1); });
+        if (at + 1 < INBOXES.length) return postPart(text, tries, at + 1);
+        if (r.status === 429 && tries > 0) return wait(6000).then(function () { return postPart(text, tries - 1, 0); });
         throw new Error("http " + r.status);
       }, function (e) {
-        if (tries > 0) return wait(1500).then(function () { return postPart(text, tries - 1); });
+        if (at + 1 < INBOXES.length) return postPart(text, tries, at + 1);
+        if (tries > 0) return wait(1500).then(function () { return postPart(text, tries - 1, 0); });
         throw e;
       });
   }
